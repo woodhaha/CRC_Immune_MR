@@ -1,0 +1,376 @@
+{
+  "root": "F:/Researching/CRC_Immune_MR",
+  "_comment": "2026-11-22 audit: needles were tex-only and two were stale (old title tail + '988 proteins' reworded). Now scoped across every file that carries the same fact (tex + title page + cover letter + STROBE + supplementary), because cross-file drift is the whole point.",
+  "references": {},
+  "figure_dirs": [
+    "03_Analysis/figures"
+  ],
+  "tripwires": {
+    "must_contain": {
+      "MSI-H $P = 0.887$": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "1.153 per SD": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "genetically predicted": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "988 with valid CRC MR estimates": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "988 aptamer-level": [
+        "04_Manuscript/Supplementary_Figures.md",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "916 distinct proteins": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Figures.md",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "13,197": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md",
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "OR = 0.151": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "0.151": [
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "1.098": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "Blomberg L, Raba L, Bengzon J": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Jorissen RN, Gibbs P, Christie M": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "1.537 per SD": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "GSE14333": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "ALDH2": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "seq.4479.14": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "Pozarickij A, Wang B, Mohamed A, Lin K": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Shao K, Luo Z, Huang P, Yang S": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Ajona D, Cragg MS, Pio R": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Ma Q, Cai Y, He C": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "validation, and prognostic value": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "construct and evaluate prediction models": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "suppress colorectal cancer tumorigenesis via NF-": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Nicholas J, Katz D, Tahir U": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Zahedi K, Prada AE, Davis AE": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1016/j.intimp.2025.115576": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1016/j.bbadis.2026.168370": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "GSE71187": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "GSE143985": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "GSE192667": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "1.458": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "1.190": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "0.928": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1136/jmg.40.10.e114": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1038/s41467-025-56935-2": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1038/s41392-025-02547-7": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1186/s13073-023-01229-9": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "7.64": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "0.036": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "not directionally coherent": [
+        "04_Manuscript/cover_letter.md"
+      ],
+      "do not form a coherent directional model": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Main text:": [
+        "04_Manuscript/title_page.md"
+      ],
+      "1,275 immune genes had a significant cis-eQTL, leaving 1,225 after MHC exclusion": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "1,275 with a significant cis-eQTL, 1,225 after MHC exclusion": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "50 of the 1,275 immune genes": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "IVW OR = 1.016, 95\\% CI 0.995--1.037": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "GCST90129505": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "254,791": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Tables.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "10.1038/s41588-026-02546-6": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1016/j.ebiom.2026.106356": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Sanderson E, Levin MG, Walker V": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Xu Q, Niu L, Cao Z": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "10.1038/s41467-024-47399-x": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "1.101 $\\rightarrow$ 1.047 $\\rightarrow$ 1.016": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Use of generative AI": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md"
+      ],
+      "no AI tool is listed as an author": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md"
+      ],
+      "GCST009869": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "GSE144735": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "did not replicate and reversed sign": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "2.01": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "\\renewcommand{\\refname}{References}": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Genetically predicted SERPING1 expression and colorectal cancer risk: affinity-proteomics instruments report reagent binding, not protein abundance": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "\\documentclass[12pt,a4paper]{article}": [
+        "04_Manuscript/Submission_IJC.tex"
+      ]
+    },
+    "must_not_contain": {
+      "MSI-H $P = 0.90$": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "1.149 per SD": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "no reverse causality": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "causal CRC risk factor": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/title_page.md"
+      ],
+      "as a causal colorectal cancer risk factor": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "cascade-wide and single-cell validation": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "10.2139/ssrn.6362512": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Lin K, Pozarickij A, Wang B": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Shao K, Huang P, Yang S": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Ortiz-Espinosa": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Ma C, Cai X, He S": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "interpatient heterogeneity": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Xing P. An integrated": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "construct prediction models": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "7.59 vs 7.42": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "OR = 0.12": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "mirrored by C1QB": [
+        "04_Manuscript/cover_letter.md"
+      ],
+      "heterogeneity testing not applicable": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "single-instrument Wald-ratio design": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "4,945": [
+        "04_Manuscript/title_page.md"
+      ],
+      "1,231": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "44 eQTL genes": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "no adequately powered East-Asian-only CRC GWAS exists": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "no adequately powered East Asian--only CRC GWAS exists": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "no adequately powered East Asian-only CRC GWAS exists": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "no adequately powered East-Asian-only CRC GWAS is publicly available": [
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "no comparably powered East Asian-only CRC GWAS exists": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "consistent with a population-specific effect": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "further supports East Asian specificity": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "supports East Asian specificity and population-matched": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "International Journal of Cancer": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "OPEN ACCESS": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "\\documentclass[ASNA]{USG}": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "\\journal{": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "\\copyyear": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "\\fundingInfo": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "Genetically predicted SERPING1 expression and colorectal cancer risk in East Asians: cross-layer instrument validation": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "cross-layer instrument validation": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "SERPING1 expression and East Asian colorectal cancer": [
+        "04_Manuscript/Submission_IJC.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "\\begin{tabular}{@{}lcc@{}}": [
+        "04_Manuscript/Submission_IJC.tex"
+      ],
+      "margin=2.5cm": [
+        "04_Manuscript/Submission_IJC.tex"
+      ]
+    }
+  }
+}

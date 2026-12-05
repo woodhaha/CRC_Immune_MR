@@ -1,0 +1,58 @@
+# ===== Raw & intermediate data (never commit: size + NBDC/GEO redistribution terms) =====
+02_Data/
+GDCdata/
+03_Analysis/data/
+03_Analysis/outputs/
+03_Analysis/figures/
+03_Analysis/logs/
+03_Analysis/logs_tcga.txt
+
+# ===== Environments & caches =====
+.celloracle_env/
+.claude/
+.eje_research/
+.omc/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ===== Manuscript, internal notes & research cache (code-only repo) =====
+04_Manuscript/
+autoresearch/
+TODO.md
+MANIFEST.txt
+
+# ===== Submission & QA packages =====
+_submission/
+_qa/
+
+# ===== Large / data files =====
+*.rds
+*.RData
+*.csv.gz
+*.tsv.gz
+*.zip
+*.tar.gz
+*.gz
+*.h5
+*.h5ad
+*.mtx
+*.mtx.gz
+*.bam
+*.bai
+*.bed
+*.bim
+*.fam
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# ===== OS =====
+Thumbs.db
+.DS_Store
+desktop.ini
