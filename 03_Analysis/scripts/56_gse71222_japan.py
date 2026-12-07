@@ -17,7 +17,7 @@ Writes:
 import csv, os, re, math, statistics as st, gzip
 
 # GEO series matrix (downloaded from https://ftp.ncbi.nlm.nih.gov/geo/series/GSE71nnn/GSE71222/matrix/)
-IN = os.path.join("02_Data", "GEO", "GSE71222_series_matrix.txt.gz")
+IN = "C:/Users/woodh/Documents/databases/GEO/GSE71222_series_matrix.txt.gz"
 OUT = r"F:\Researching\CRC_Immune_MR\03_Analysis\data"
 os.makedirs(OUT, exist_ok=True)
 
