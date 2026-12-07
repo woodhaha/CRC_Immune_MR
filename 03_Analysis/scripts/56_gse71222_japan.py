@@ -14,16 +14,18 @@ that HR 1.149 in TCGA does — in East Asians.
 Writes:
   03_Analysis/data/gse71222_serping1_metastasis.tsv
 """
-import csv, os, re, math, statistics as st
+import csv, os, re, math, statistics as st, gzip
 
-IN = os.path.join(os.environ["TEMP"], "GSE71222.txt")
+# GEO series matrix (downloaded from https://ftp.ncbi.nlm.nih.gov/geo/series/GSE71nnn/GSE71222/matrix/)
+IN = os.path.join("02_Data", "GEO", "GSE71222_series_matrix.txt.gz")
 OUT = r"F:\Researching\CRC_Immune_MR\03_Analysis\data"
 os.makedirs(OUT, exist_ok=True)
 
 # SERPING1 core probes on Affy HG-U133 Plus 2 (GPL570)
-SERP1_PROBES = {"204257_s_at","204257_at","209840_at","218069_at","218070_s_at","218070_at","212044_s_at","204256_at"}
+# NOTE (fixed 2026-12-07): previous list were SERP1 probes, NOT SERPING1 (200986_at)
+SERP1_PROBES = {"200986_at", "200987_x_at"}
 
-lines = open(IN, encoding="utf-8", errors="replace").read().split("\n")
+lines = gzip.open(IN, "rt", encoding="utf-8", errors="replace").read().split("\n")
 
 # --- parse sample accessions in order
 hdr = next(l for l in lines if l.startswith('"ID_REF"'))

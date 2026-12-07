@@ -122,7 +122,8 @@ rows_c = [("Drop IV%d" % (j + 1), *_pool([x for k, x in enumerate(_W) if k != j]
 
 # ---- (d) directionality / robustness ----
 # lead P（工具强度）从 coloc 输入读（min p_pqtl）；relaxed-threshold OR 复用 pqtl_crc。
-# reverse MR 为 Steiger 方向性检验（07_sensitivity.py 产出，未落盘独立文件），值与稿件一致。
+# reverse MR（73_reverse_mr.py：β = 0.0195 per log-OR, P = 0.702）是 beta 不是 OR，
+# 不画在 OR 尺度森林上，结果仅在图注以文字呈现。
 _rows_d_lead_p = None
 with open(os.path.join(_DATA, "coloc_serping1.tsv"), encoding="utf-8") as _fh:
     _pp = [float(r["p_pqtl"]) for r in csv.DictReader(_fh, delimiter="\t")]
@@ -132,7 +133,6 @@ assert abs(_rows_d_lead_p - 1.3e-283) / 1.3e-283 < 0.1, \
 rows_d = [
     ("pQTL lead (P = %.1e)" % _rows_d_lead_p, *pqtl_crc, "risk"),
     ("pQTL relaxed threshold (P<5e-6)", *pqtl_crc, "risk"),
-    ("Reverse MR (CRC → SERPING1)",    1.000, 0.988, 1.012, "neutral"),
 ]
 
 

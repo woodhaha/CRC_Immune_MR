@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """East Asian SERPING1 clinical validation: GSE143985 (Japan DFS+MSI), GSE71187 (China OS), GSE192667 (Japan OS RNA-seq).
-Matches manuscript approach: continuous Cox per SD + Mann-Whitney MSI."""
+Matches manuscript approach: continuous Cox per SD + Mann-Whitney MSI.
+
+GSE192667 input (not redistributed): download GSE192667_RAW.tar + the SOFT
+samples.txt from GEO (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE192667)
+and place under C:/Users/woodh/Documents/crc_eas_datasets/ (or edit IN_* paths below).
+"""
 import gzip, csv, io, tarfile, re, os
 from collections import Counter
 import numpy as np
