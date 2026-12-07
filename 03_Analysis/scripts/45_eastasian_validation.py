@@ -4,7 +4,7 @@ Matches manuscript approach: continuous Cox per SD + Mann-Whitney MSI.
 
 GSE192667 input (not redistributed): download from GEO FTP
 https://ftp.ncbi.nlm.nih.gov/geo/series/GSE192nnn/GSE192667/suppl/GSE192667_RAW.tar
-+ soft/GSE192667_family.soft.gz -> 02_Data/GEO/GSE192667_{RAW.tar,samples.txt}
++ soft/GSE192667_family.soft.gz -> C:/Users/woodh/Documents/databases/GEO/GSE192667_{RAW.tar,samples.txt}
 """
 import gzip, csv, io, tarfile, re, os
 from collections import Counter
@@ -121,7 +121,7 @@ print("GSE192667 (Japan, TMDU RNA-seq)")
 SERPING1_ENSG = "ENSG00000149131"
 # parse samples.txt (SOFT) for GSM -> os + outcome
 gsm_os = {}
-with open("02_Data/GEO/GSE192667_samples.txt", encoding="utf-8", errors="replace") as f:
+with open("C:/Users/woodh/Documents/databases/GEO/GSE192667_samples.txt", encoding="utf-8", errors="replace") as f:
     cur = None
     for line in f:
         line = line.rstrip("\n")
@@ -135,7 +135,7 @@ with open("02_Data/GEO/GSE192667_samples.txt", encoding="utf-8", errors="replace
                 gsm_os[cur]["outcome"] = line.split(": ", 1)[1].strip()
 # extract TPM from tar
 rows = []
-tar = tarfile.open("02_Data/GEO/GSE192667_RAW.tar")
+tar = tarfile.open("C:/Users/woodh/Documents/databases/GEO/GSE192667_RAW.tar")
 for m in tar.getmembers():
     if "TPM" not in m.name:
         continue
