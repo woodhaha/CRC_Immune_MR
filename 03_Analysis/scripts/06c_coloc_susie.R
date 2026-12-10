@@ -1,5 +1,5 @@
 ## coloc.susie (SuSiE-based colocalization) — addresses coloc.abf "one causal variant over 1.9Mb" concern
-## LD from 1000G chr11 (all 2504 samples), 4763 variants matched to VCF
+## LD from 1000G chr11 EAS-only subpanel (504 of 2504 samples; built by 06d_ld_compute.py, pop=EAS default), 4763 variants matched to VCF
 suppressMessages({library(coloc); library(data.table)})
 d <- fread("03_Analysis/data/coloc_serping1.tsv")
 pc <- scan("03_Analysis/data/coloc_ld_clean_positions.txt", what=integer(), quiet=TRUE)
