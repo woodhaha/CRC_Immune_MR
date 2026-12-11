@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig — 单细胞 SERPING1 × MMR / 肿瘤-癌旁（GSE178341, 370,115 cells, East Asian SC3）。
+"""Fig — 单细胞 SERPING1 × MMR / 肿瘤-癌旁（GSE178341, 370,115 cells, multi-ethnic predominantly White US cohort）。
 
 全部数值从 61_scRNA_clinical_strat.py 落盘的三个 tsv 读，脚本里不打任何统计常量。
 CI 由计数现算：阳性率用 Wilson，log(OR) 用 Woolf。

@@ -13,7 +13,7 @@ OUT_TF = "03_Analysis/data/pyscenic_tf.txt"
 adata = ad.read_h5ad(H5AD)
 print("h5ad:", adata.shape)
 
-# X 已是 log1p 归一化（CellOracle prep 时处理过），不再重复 normalize/log1p
+# X 是 raw counts（18_celloracle_prep.py 显式恢复 raw counts 到 .X）；normalize/log1p 由 CellOracle 内部处理
 # HVG（用现成 highly_variable 若可用，否则重算）
 if "highly_variable" not in adata.var or adata.var["highly_variable"].sum() == 0:
     sc.pp.highly_variable_genes(adata, n_top_genes=3000, flavor="seurat_v3" if False else "seurat")

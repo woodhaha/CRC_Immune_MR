@@ -1,6 +1,6 @@
 """Fig4c provenance: TCGA COAD/READ SERPING1 tumor-vs-normal (HTSeq-FPKM).
 
-Source: GDC TCGA-COAD + TCGA-READ, Gene Expression Quantification,
+Source: GDC TCGA-COAD（落盘 TSV 仅含 COAD，无 READ）, Gene Expression Quantification,
         workflow.type = "HTSeq - FPKM" (NOT STAR counts, NOT RSEM z).
         SERPING1 rows aggregated by gene_name; sample_type Tumor vs Solid Tissue Normal.
 

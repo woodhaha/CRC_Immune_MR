@@ -2,3 +2,7 @@ Reference R environment (Windows x64, ucrt)
 R 4.6.2 (2026-10-29)
 Key packages:
   coloc 5.2.3   (coloc.abf / coloc.susie sensitivities, scripts 06/29/78/80/81)
+  TCGAbiolinks 2.40.0   (GDC HTSeq-FPKM query, Fig 4c extraction)
+  SummarizedExperiment 1.42.0   (archived TCGA RDS, scripts 09/82)
+  data.table 1.18.4
+  survival 3.8.9

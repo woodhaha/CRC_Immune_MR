@@ -108,9 +108,19 @@ z = np.array(z); msi = np.array(msi)
 mh = z[msi >= 0.4]; ms = z[msi < 0.4]
 _, p_tcga = stats.mannwhitneyu(mh, ms, alternative="two-sided")
 
+# 2026-12-11 R3 m6：dMMR 对比剔除非瘤黏膜（series matrix source_name）
+import gzip as _gz
+_src = {}
+with _gz.open("02_Data/GEO/GSE39582_series_matrix.txt.gz", "rt", errors="ignore") as _f:
+    _gsms = []
+    for _line in _f:
+        if _line.startswith("!Sample_geo_accession"):
+            _gsms = [v.strip('"') for v in _line.rstrip().split("\t")[1:]]
+        if _line.startswith("!Sample_source_name_ch1"):
+            _src = dict(zip(_gsms, [v.strip('"') for v in _line.rstrip().split("\t")[1:]])); break
 gv, gm = [], []
 for r in csv.DictReader(open(DATA + "gse39582_serping1.tsv"), delimiter="\t"):
-    if r["mmr"] in ("dMMR", "pMMR"):
+    if r["mmr"] in ("dMMR", "pMMR") and "non tumoral" not in _src.get(r.get("sample", ""), "").lower():
         gv.append(float(r["SERPING1"])); gm.append(r["mmr"])
 gv = np.array(gv); gm = np.array(gm)
 dmmr = gv[gm == "dMMR"]; pmmr = gv[gm == "pMMR"]

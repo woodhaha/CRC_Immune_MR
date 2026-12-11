@@ -41,7 +41,7 @@ RSIDS = {
     "rs3805487": "PRKAA1 cis-eQTL lead (5p13.1)",
     "rs13361707": "established 5p13.1 GC GWAS lead",
 }
-# GRCh37 SERPING1 = chr11:57,583,268-57,605,131；GRCh38 = 57,597,387-57,619,246
+# GRCh37 SERPING1 lead rs34052104 = chr11:57,384,519；GRCh38 = 57,617,046（基因 hg19 约 57,362,000-57,385,500）
 # 窗口与 67_matched_window_bbj_vs_lu.py 完全一致（±250kb，k=1050），
 # 2026-12-11 audit 对齐：原 57.40Mb 起点比 67_ 窄 50kb，落盘 902 行与正文 1,050 不符。
 WIN = ("11", 57_350_000, 57_850_000)

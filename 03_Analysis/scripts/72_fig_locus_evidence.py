@@ -174,12 +174,16 @@ def main():
     # Lu 自己的匹配窗口经验零分布中位数（与 Discussion/STROBE 同基准，2026-12-11 audit 对齐）
     lu_row = next(r for r in csv.DictReader(open(DATA / "gcst009869_bbj_matched_window.tsv",
                   encoding="utf-8"), delimiter="\t") if r["dataset"] == "Lu")
-    lu_emp = nl(lu_row["null_median_min_p"])
+    # 2026-12-11 R1：抽样块零分布（6.74e-5）构造无效，改用 83_ 连续窗口零分布
+    lu_null = {r["metric"]: r["value"] for r in csv.DictReader(open(DATA / "gcst009869_contiguous_window_null.tsv",
+               encoding="utf-8"), delimiter="\t")}
+    lu_emp = nl(lu_null["null_median_min_p"])
+    lu_pct = float(lu_null["empirical_percentile"]) * 100
     assert obs_lu is not None and abs(obs_lu - nl(lu_row["min_p"])) < 0.005, \
         f"Lu region min {obs_lu} 与存档 {lu_row['min_p']} 不符"
     assert lu_k == int(lu_row["k_window"]), f"Lu window k {lu_k} != {lu_row['k_window']}"
     axc.axvline(obs_lu, color=C["protect"], lw=1.4, ls="-.")
-    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f}  (k={lu_k:,})\nbelow its empirical-null\nmedian {lu_emp:.2f} (uniform {lu_ref:.2f})",
+    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f}  (k={lu_k:,})\nbelow its empirical-null\nmedian {lu_emp:.2f} ({lu_pct:.0f}th pct; uniform {lu_ref:.2f})",
                  xy=(obs_lu, .78), xytext=(obs_lu + .55, .62), fontsize=5.9, color=C["protect"],
                  bbox=dict(facecolor="white", alpha=.75, edgecolor="none", pad=1.2),
                  arrowprops=dict(arrowstyle="-", color=C["protect"], lw=.7))

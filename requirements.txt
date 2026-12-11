@@ -10,3 +10,9 @@ statsmodels==0.14.6
 matplotlib==3.11.1
 openpyxl==3.1.5
 pyliftover==0.4.1
+# Single-cell stack (CellOracle runs in the separate .celloracle_env)
+scanpy==1.12.2
+anndata==0.13.2
+h5py==3.16.0
+celloracle==0.20.0
+gimmemotifs>=5.0

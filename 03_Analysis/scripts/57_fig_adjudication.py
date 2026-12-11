@@ -278,8 +278,8 @@ S9 = {
     "CD33": "not measured by MS", "KLK3": "not measured by MS",
     "PHPT1": "not measured by MS",
     "PF4V1": "intermediate (probable artifact)",
-    "PGLYRP2": "abundance-confident (Olink)",
-    "CFHR4": "abundance-confident (Olink)",
+    "PGLYRP2": "intermediate Olink-leaning (0.76)",
+    "CFHR4": "intermediate Olink-leaning (0.79)",
     "GDF15": "positive control (known artifact)",
 }
 
@@ -346,8 +346,8 @@ panel_label(ax_c, "c")
 n_abund = sum(1 for g in S9 if S9[g].startswith("abundance"))
 survivors = [g for g in S9 if S9[g].startswith("abundance")]
 assert all(immune[g]["fdr"] > 0.05 for g in survivors)
-footer = (f"Of {len(hits)} nominal pQTL hits, only {n_abund} ({', '.join(survivors)}) retain MS-supported abundance\n"
-          f"(FDR > 0.05); the artifact-immune layer is the eQTL.")
+footer = (f"Of {len(hits)} nominal pQTL hits, none reaches the abundance-confident (>=0.8) threshold;\n"
+          f"two show intermediate Olink-leaning support (FDR > 0.05); the artifact-immune layer is the eQTL.")
 fig.text(0.16, 0.04, footer, fontsize=8, color=INK, va="bottom", linespacing=1.3)
 fig.text(0.16, 0.965, "SERPING1 instrument adjudication: aptamer epitope artifact, not abundance",
          fontsize=10.5, fontweight="bold", color=INK)

@@ -211,7 +211,7 @@
       "\\renewcommand{\\refname}{References}": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL is confounded by the V480M missense variant": [
+      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and reports reagent binding, not protein abundance": [
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/title_page.md",
         "04_Manuscript/cover_letter.md",
