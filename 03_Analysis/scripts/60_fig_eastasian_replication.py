@@ -7,7 +7,7 @@ European contrast cohorts; (b) MSI/MMR expression contrasts (EAS vs EUR);
 Statistics reuse 47_eastasian_recheck.py's Breslow Cox solver (importing it also
 re-runs and prints its archived recheck). Loaders keep t == 0 rows (zero-time
 deaths ARE events: TCGA has 4, GSE39582 has 4; a t>0 filter silently drops them).
-Manuscript values are parsed from Submission_IJC.tex at runtime; where they
+Manuscript values are parsed from Submission_EJE.tex at runtime (IJC fallback); where they
 differ from the recomputation only in the 3rd decimal the manuscript value is
 plotted (tie-handling/rounding), and both are printed.
 Usage: python -I 03_Analysis/scripts/60_fig_eastasian_replication.py  (from root)
@@ -29,7 +29,9 @@ from plot_style import C, panel_label, save
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "03_Analysis", "data")
-TEX = os.path.join(ROOT, "04_Manuscript", "Submission_IJC.tex")
+TEX = os.path.join(ROOT, "04_Manuscript", "Submission_EJE.tex")
+if not os.path.exists(TEX):  # 59_/check_tex 同类 bug：文件名随目标刊改名
+    TEX = os.path.join(ROOT, "04_Manuscript", "Submission_IJC.tex")
 INK, GRID, NULL = C["ink"], "#ECECEC", "#B0B0B0"
 
 # ---- reuse the archived Breslow Cox solver (its import prints the recheck) ---
@@ -77,6 +79,19 @@ def fit_all(rows):
 
 tex = open(TEX, encoding="utf-8").read()
 
+# Round 2 R3M1: GSE39582 所有对比限定肿瘤样本（19 例非瘤黏膜剔除，series matrix source_name）
+import gzip as _gz
+_src39582 = {}
+with _gz.open("02_Data/GEO/GSE39582_series_matrix.txt.gz", "rt", errors="ignore") as _f:
+    _gsms = []
+    for _line in _f:
+        if _line.startswith("!Sample_geo_accession"):
+            _gsms = [v.strip('"') for v in _line.rstrip().split("\t")[1:]]
+        if _line.startswith("!Sample_source_name_ch1"):
+            _src39582 = dict(zip(_gsms, [v.strip('"') for v in _line.rstrip().split("\t")[1:]])); break
+def _is_tumor39582(s):
+    return "non tumoral" not in _src39582.get(s, "").lower()
+
 
 def tex_near(anchor, pattern, span=420):
     i = tex.index(anchor)
@@ -107,8 +122,8 @@ cohorts = [
      tex_near("worse overall survival", r"HR = ([\d.]+) per SD \(\$P = ([\d.]+)\$\)\}")),
     ("GSE39582", "OS", "EUR",
      load("gse39582_serping1_clinical.tsv", "os_months", "os_event",
-          filt=lambda r: r["os_event"] in ("0", "1")),
-     tex_near("GSE39582, n = 579", HR_P)),
+          filt=lambda r: r["os_event"] in ("0", "1") and _is_tumor39582(r.get("sample", ""))),
+     tex_near("GSE39582, n = 562", HR_P, span=600)),
     ("GSE14333", "DFS", "EUR",
      load("gse14333_serping1.tsv", "dfs_time",
           filt=lambda r: r["dfs_time"] not in ("NA", ""),
@@ -211,12 +226,14 @@ for r in csv.DictReader(open(os.path.join(DATA, "gse39582_serping1.tsv"), encodi
         x = float(r["SERPING1"])
     except (ValueError, TypeError):
         continue
+    if not _is_tumor39582(r.get("sample", "")):
+        continue
     if r["mmr"] == "dMMR":
         gH.append(x)
     elif r["mmr"] == "pMMR":
         gL.append(x)
 p0, p1 = mwu(gH, gL)
-ptex = tex_near("dMMR median", r"\$P = ([\d.]+)\\times10\^\{-(\d+)\}\$")
+ptex = tex_near("dMMR n = 75", r"\$P = ([\d.]+)\\times10\^\{-(\d+)\}\$")
 ptex = f"{ptex[0]}e-{ptex[1]}"
 print(f"GSE39582 dMMR n={len(gH)} median={med(gH):.3f} vs pMMR n={len(gL)} median={med(gL):.3f} | "
       f"MWU P(no continuity)={p0:.4g} P(continuity)={p1:.4g} | tex P={ptex}")

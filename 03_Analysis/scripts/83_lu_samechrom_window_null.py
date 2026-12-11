@@ -28,7 +28,9 @@ OBS = 0.002857
 SERP = ("11", 57_350_000, 57_850_000)   # hg38 分析窗口
 PAD = 500_000
 
-# 70_ 的已知 CRC 主位点（hg19），liftover 到 hg38
+# 70_ 的已知 CRC 主位点（hg19），liftover 到 hg38。
+# 30 条 = 28 个报告位点 + 2 个 SERPING1 窗口锚点（chr11:57350000/57605000，
+# 70_ 原标注"本稿窗口"/"SERPING1 gene"，与 SERP 窗口剔除冗余；Round 2 R3m6 核实）。
 KNOWN_HG19 = {
     "1": [5775000, 11470000, 59150000, 67190000, 236040000],
     "3": [59000000],
@@ -48,13 +50,17 @@ KNOWN_HG19 = {
 }
 lo38 = LiftOver(str(ROOT / "02_Data/GWAS/hg19ToHg38.over.chain.gz"))
 KNOWN = {}
+_fails = 0
 for ch, poss in KNOWN_HG19.items():
     lifted = []
     for p in poss:
         r = lo38.convert_coordinate("chr" + ch, p)
         if r:
             lifted.append(r[0][1])
+        else:
+            _fails += 1
     KNOWN[ch] = lifted
+assert _fails == 0, f"{_fails} known-loci liftover failures must be surfaced, not silently dropped"
 
 
 def excluded(ch, lo, hi):

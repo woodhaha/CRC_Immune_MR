@@ -1,8 +1,11 @@
-## Fig 4c provenance (R3 M4): archived extraction of TCGA COAD HTSeq-FPKM tumour-vs-normal.
-## The deposited serping1_tumor_normal.tsv (n=478 tumour / 41 normal, verified by 74_) was
-## produced by this TCGAbiolinks GDCquery pipeline. NOTE: the TSV contains only TCGA-COAD
-## samples (all 25 TSS codes are COAD; no READ), despite the older 74_ docstring saying COAD+READ.
-## Re-running requires GDC access + TCGAbiolinks 2.40.0; the archived TSV is the deposited record.
+## Fig 4c REFERENCE RE-EXTRACTION (Round 2 R3M4 honesty fix). This script does NOT
+## byte-reproduce the deposited serping1_tumor_normal.tsv: that TSV was produced by the
+## TCGAbiolinks GDC session archived in 03_Analysis/logs_tcga.txt (short sample ids with
+## _RepNNN suffixes for 13 patients' multiple aliquots; 478 tumour / 41 normal rows).
+## This reference pipeline writes a DIFFERENT schema (full barcodes, sample_type, patient)
+## to a separate file so re-running can never overwrite the deposited record.
+## 74_ derives the patient-level analysis table (aliquot mean, 456 patients) from the
+## deposited TSV. TCGA-COAD only (no READ). Requires GDC access + TCGAbiolinks 2.40.0.
 suppressMessages({library(TCGAbiolinks); library(SummarizedExperiment)})
 query <- GDCquery(project = "TCGA-COAD",
                   data.category = "Transcriptome Profiling",
@@ -16,8 +19,8 @@ gene <- rowData(se)$gene_name
 sp <- fpkm[gene == "SERPING1", , drop = FALSE]
 cd <- as.data.frame(colData(se))
 out <- data.frame(sample = colnames(sp),
-                  SERPING1 = as.numeric(sp[1, ]),
+                  SERPING1 = as.numeric(colMeans(sp)),  # aggregate multiple SERPING1 rows by gene_name
                   sample_type = cd$sample_type,
                   patient = substr(cd$barcode, 1, 12))
-write.table(out, "03_Analysis/data/serping1_tumor_normal.tsv", sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(out, "03_Analysis/data/serping1_tumor_normal_reextract_reference.tsv", sep = "\t", row.names = FALSE, quote = FALSE)
 cat("tumour", sum(cd$sample_type == "Primary Tumor"), "normal", sum(cd$sample_type == "Solid Tissue Normal"), "\n")

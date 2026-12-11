@@ -96,7 +96,7 @@ pk = eq[(eq["gene"] == "PRKAA1") & (eq["outcome"] == "GC")].iloc[0]
 rec("PRKAA1_GC", f"OR={float(pk['OR']):.3f} F={float(pk['F']):.1f} P={float(pk['pval']):.3g} FDR={float(pk['fdr']):.3g}")
 
 # ---------- OS DL meta (4 cohorts) ----------
-hrs = {"TCGA": (1.153, 0.043), "GSE39582": (1.066, 0.387), "GSE71187": (1.458, 0.072), "GSE192667": (0.928, 0.56)}
+hrs = {"TCGA": (1.153, 0.043), "GSE39582": (1.031, 0.682), "GSE71187": (1.458, 0.072), "GSE192667": (0.928, 0.56)}  # GSE39582 tumour-only per 88_ (Round 2 R3M1); supersedes all-tissue 1.066/0.387; meta now HR 1.085 I2=36%
 # recover SE from HR & P (two-sided normal): se = |lnHR| / z, z = Phi^-1(1-P/2)
 from scipy import stats
 yi, vi = [], []

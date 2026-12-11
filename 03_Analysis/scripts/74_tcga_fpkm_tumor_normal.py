@@ -9,13 +9,24 @@ GDCquery(workflow.type="HTSeq - FPKM") pipeline; this script verifies it and doc
 the quantification. The survival/MSI layers use cBioPortal RNA-seq v2 (RSEM z, scripts
 10/11), a DIFFERENT quantification -- see Methods.
 
-Recompute + assert against manuscript: median 20.99 vs 30.37, log2FC -0.53, MWU P 8.4e-5.
+Recompute + assert against manuscript (Round 2 patient-level dedup): 456 patients/41 normal,
+median 21.55 vs 30.37, log2FC -0.49, MWU P 1.36e-4. The deposited TSV's 478 tumor rows carry
+_RepNNN aliquot replicates for 13 patients (22 excess rows); analysis unit = patient (aliquot mean).
+Provenance of the TSV: TCGAbiolinks GDC session archived in 03_Analysis/logs_tcga.txt;
+87_ is a reference re-extraction (different schema), not the byte-identical producer.
 """
 import csv, math, statistics as st
 
 rows = list(csv.DictReader(open("03_Analysis/data/serping1_tumor_normal.tsv", encoding="utf-8"), delimiter="\t"))
-t = [float(r["SERPING1_FPKM"]) for r in rows if r["group"] == "Tumor"]
+# Round 2 R3M3: 478 tumor rows include _RepNNN aliquot replicates of 13 patients
+# (456 unique patients). Analysis unit = patient: average aliquots per patient.
+by_pat = {}
+for r in rows:
+    if r["group"] == "Tumor":
+        by_pat.setdefault(r["sample"][:12], []).append(float(r["SERPING1_FPKM"]))
+t = [sum(v) / len(v) for v in by_pat.values()]
 n = [float(r["SERPING1_FPKM"]) for r in rows if r["group"] == "Normal"]
+t_all = [float(r["SERPING1_FPKM"]) for r in rows if r["group"] == "Tumor"]
 mt, mn = st.median(t), st.median(n)
 
 def mwu(x, y):
@@ -29,9 +40,13 @@ def mwu(x, y):
 
 z, p = mwu(t, n)
 log2fc = math.log2(mt / mn)
-print(f"tumor n={len(t)} median={mt:.2f} | normal n={len(n)} median={mn:.2f} | log2FC={log2fc:.2f} | MWU z={z:.3f} p={p:.3g}")
-assert len(t) == 478 and len(n) == 41, "sample counts drift"
-assert abs(mt - 20.99) < 0.01 and abs(mn - 30.37) < 0.01, "median drift"
-assert abs(log2fc - (-0.53)) < 0.01, "log2FC drift"
-assert abs(p - 8.4e-5) < 1e-5, "P drift"
-print("OK -- matches manuscript (n=478/41, 20.99 vs 30.37, log2FC -0.53, P=8.4e-5)")
+print(f"patient-level tumor n={len(t)} median={mt:.2f} | normal n={len(n)} median={mn:.2f} | log2FC={log2fc:.2f} | MWU z={z:.3f} p={p:.3g}")
+assert len(t) == 456 and len(n) == 41, "patient counts drift"
+assert len(by_pat) == 456 and sum(1 for v in by_pat.values() if len(v) > 1) == 13
+assert abs(mt - 21.55) < 0.01 and abs(mn - 30.37) < 0.01, "median drift"
+assert abs(log2fc - (-0.49)) < 0.01, "log2FC drift"
+assert abs(p - 1.36e-4) < 1e-5, "P drift"
+# provenance: the deposited all-row values must still reproduce the pre-dedup history
+za, pa = mwu(t_all, n)
+assert len(t_all) == 478 and abs(st.median(t_all) - 20.99) < 0.01 and abs(pa - 8.42e-5) < 1e-5
+print("OK -- matches manuscript (456 patients/41, 21.55 vs 30.37, log2FC -0.49, P=1.4e-4; all-478 history reproduced)")

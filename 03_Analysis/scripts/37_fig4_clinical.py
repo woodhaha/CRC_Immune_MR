@@ -91,11 +91,14 @@ t2, e2, z2 = load_km(DATA + "gse14333_serping1.tsv", "dfs_time", "dfs_cens", "SE
 ev2 = (e2 == 0).astype(int)  # dfs_cens: 0=event, 1=censored
 
 # ---- box (c,d,e) -------------------------------------------------------------
-g, v = [], []
+# Round 2 R3M3: patient-level dedup (_RepNNN aliquots of 13 patients averaged; 456 patients)
+_by_pat, normal = {}, []
 for r in csv.DictReader(open(DATA + "serping1_tumor_normal.tsv"), delimiter="\t"):
-    g.append(r["group"]); v.append(float(r["SERPING1_FPKM"]))
-g = np.array(g); v = np.array(v)
-tumor = v[g == "Tumor"]; normal = v[g == "Normal"]
+    if r["group"] == "Tumor":
+        _by_pat.setdefault(r["sample"][:12], []).append(float(r["SERPING1_FPKM"]))
+    else:
+        normal.append(float(r["SERPING1_FPKM"]))
+tumor = np.array([np.mean(v) for v in _by_pat.values()]); normal = np.array(normal)
 lfc = np.log2(np.median(tumor) / np.median(normal))
 _, p_tn = stats.mannwhitneyu(tumor, normal, alternative="two-sided")
 
@@ -141,7 +144,7 @@ draw_km(ax, t2, ev2, z2, "Disease-free survival (months)", "GSE14333 (n = %d, %d
 
 ax = fig.add_subplot(gs[1, 0:2])
 draw_box(ax, [tumor, normal], [f"Tumor\n(n = {len(tumor)})", f"Normal\n(n = {len(normal)})"],
-         "SERPING1 (FPKM, log)", "TCGA tumor vs normal", f"log2FC = {lfc:.2f}\nP = {p_tn:.1e}",
+         "SERPING1 (FPKM, log)", "TCGA COAD tumour vs normal", f"log2FC = {lfc:.2f}\nP = {p_tn:.1e}",
          "c", [RISK, PROTECT], log_scale=True)
 
 ax = fig.add_subplot(gs[1, 2:4])

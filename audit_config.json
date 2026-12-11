@@ -7,8 +7,8 @@
   ],
   "tripwires": {
     "must_contain": {
-      "MSI-H $P = 0.887$": [
-        "04_Manuscript/Submission_EJE.tex"
+      "P = 0.887": [
+        "04_Manuscript/Supplementary_Figures.md"
       ],
       "1.153 per SD": [
         "04_Manuscript/Submission_EJE.tex"
@@ -130,10 +130,10 @@
       "10.1186/s13073-023-01229-9": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "7.64": [
+      "7.70": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "0.036": [
+      "0.020": [
         "04_Manuscript/Submission_EJE.tex"
       ],
       "not replicated in our East Asian data": [
@@ -211,7 +211,7 @@
       "\\renewcommand{\\refname}{References}": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and reports reagent binding, not protein abundance": [
+      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and is not interpretable as protein abundance": [
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/title_page.md",
         "04_Manuscript/cover_letter.md",

@@ -37,7 +37,8 @@ if pfield:
     g["z"] = (g["serping1"] - g["serping1"].mean()) / g["serping1"].std(ddof=1)
     for tcol, ecol, lab in (("os_time", "os_event", "OS"), ("css_time", "css_event", "CSS")):
         dd = g[[tcol, ecol, "z", "patient"]].dropna()
-        dd = dd[dd[tcol] > 0]
+        # Round 3 R3m3: t>=0 — zero-time deaths ARE events (60_ convention; t>0 dropped GSM4823126)
+        dd = dd[dd[tcol] >= 0]
         try:
             cph = CoxPHFitter().fit(dd, tcol, ecol, cluster_col="patient", robust=True)
             hr = math.exp(cph.params_["z"]); ci = [math.exp(x) for x in cph.confidence_intervals_.loc["z"].values]

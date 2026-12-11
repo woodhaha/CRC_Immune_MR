@@ -7,6 +7,9 @@
 本脚本从 series matrix 重新抽 os.delay/os.event/tumor.location 落盘，并用
 47_eastasian_recheck 同一套 stdlib Cox（Breslow）+ Mann-Whitney 复算。
 用法：python 50_gse39582_clinical_recheck.py
+⚠️ Round 2（88_）：本脚本的 OS/侧别是 all-tissue 口径（含 19 例非瘤黏膜）；
+稿件现用纯肿瘤值（OS HR 1.031 P=0.682 n=562/191；侧别 7.70/7.51 P=0.020），
+由 88_reviewers_round2_reanalyses.py 重算。本脚本保留为 all-tissue 历史溯源。
 """
 import csv
 import gzip
