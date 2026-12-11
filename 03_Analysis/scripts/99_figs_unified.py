@@ -5,6 +5,10 @@ Fig1 study design · Fig2 MR forest · Fig3 coloc scatter · Fig4 KM survival ·
 Fig5 tumor/normal · Fig6 MSI-H enrichment (TCGA+GSE39582) · Fig7 microenvironment ·
 Fig8 single-cell cell-type localization.
 """
+# DEPRECATED (2026-12-11 audit): legacy constants (HR 1.149) and legacy output
+# names that COLLIDE with current Fig2/Fig3 generators (38_/51_). Running this
+# would silently downgrade shipped figures. Current generators: 37_/38_/39_/51_.
+raise SystemExit("99_figs_unified.py is deprecated; use the numbered figure scripts (37_/38_/39_/51_ etc.).")
 import sys, os, csv, gzip, math
 import numpy as np
 from scipy import stats
@@ -195,7 +199,7 @@ def fig7_microenv():
     cat_en = {"补体": "Complement", "免疫检查点": "Immune checkpoint",
               "巨噬细胞": "Macrophage", "T细胞": "T cell"}
     genes, cats, lfc, p = [], [], [], []
-    with open(DATA + "serping1_high_low_panel.tsv") as fh:
+    with open(DATA + "serping1_high_low_panel_superseded_toil.tsv") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             genes.append(r["gene"]); cats.append(cat_en.get(r["category"], r["category"]))
             lfc.append(float(r["log2FC"])); p.append(float(r["p"]))

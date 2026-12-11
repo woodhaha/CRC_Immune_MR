@@ -9,7 +9,7 @@ using a cohort NOT in the current manuscript.
 Metastasis is a hard clinical endpoint. It is not survival, but for a
 genetically-driven CRC risk factor like SERPING1, "does higher SERPING1
 track with metastatic presentation" tests the same aggressive-disease axis
-that HR 1.149 in TCGA does — in East Asians.
+that HR 1.153 in TCGA does — in East Asians.
 
 Writes:
   03_Analysis/data/gse71222_serping1_metastasis.tsv

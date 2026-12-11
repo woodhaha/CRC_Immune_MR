@@ -65,7 +65,8 @@ def or_from_maf(maf):
         return None
     se_out = float(bbj[bix["SE"]])
     b_mr = b_out / b_exp
-    se_mr = abs(se_out / b_exp)
+    # full delta-method SE (含暴露不确定项 se_exp/b_exp=1/Z)，与 04_/77_ 同口径
+    se_mr = abs(se_out / b_exp) if b_out == 0 else abs(b_mr) * math.sqrt((se_out / b_out) ** 2 + (1.0 / zscore) ** 2)
     pv = 2 * (1 - stats.norm.cdf(abs(b_mr / se_mr))) if se_mr > 0 else 1.0
     return math.exp(b_mr), math.exp(b_mr - 1.96 * se_mr), math.exp(b_mr + 1.96 * se_mr), pv
 

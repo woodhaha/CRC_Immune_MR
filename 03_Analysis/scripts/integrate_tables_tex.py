@@ -56,7 +56,7 @@ mtbl = table3_md.split("| Gene |")[1]
 mtbl = "| Gene |" + mtbl
 rows3 = md_to_latex_rows(mtbl, 8)
 table3_latex = r"""\begin{table}[htbp]
-\caption{Complement cascade-wide Mendelian randomization. Cis-pQTL and cis-eQTL MR across 48 complement genes; SERPING1 is the only Bonferroni-significant causal gene (Bonferroni threshold: pQTL $P < 2.08\times10^{-3}$, eQTL $P < 2.17\times10^{-3}$).}
+\caption{Complement cascade-wide Mendelian randomization. Cis-pQTL and cis-eQTL MR across 48 complement genes; SERPING1 is the only gene with a Bonferroni-significant MR association (Bonferroni threshold: pQTL $P < 2.08\times10^{-3}$, eQTL $P < 2.17\times10^{-3}$).}
 \label{tab:complement}
 \centering
 \footnotesize

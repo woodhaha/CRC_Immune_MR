@@ -5,7 +5,8 @@
 03_Analysis 里没有对应的落盘结果，投稿前必须能从原始数据复算。
 本脚本做两件事并全部落盘：
   1) 从 CKB SERPING1 cis-pQTL + BBJ CRC zip 复算 3-IV 的 Wald/IVW/加权中位数/leave-one-out
-  2) 用 Ensembl REST pairwise LD 查 1000G EAS 两两 r²（Methods 声称 r²<0.1）
+  2) 用 Ensembl REST pairwise LD 查 1000G EAS 两两 r²（Methods 如实报告 r²=0.20，
+     距离聚类只是独立性代理，2026-11-22 审计后口径）
 输出：03_Analysis/data/serping1_multiv_repro.tsv + logs/serping1_multiv_repro.log
 """
 import csv
@@ -96,13 +97,15 @@ for r in sig:
         print(f"  [等位不符] chr11:{r['pos']:,} pQTL {r['ea']}/{r['oa']} vs BBJ {o[bix['Allele1']]}/{A2}")
         continue
     wr = b_out / r["beta"]
-    se_wr = se_out / abs(r["beta"])
+    se_wr = se_out / abs(r["beta"])   # IVW 权重用一阶近似（固定效应 IVW 惯例，与 23_/54_ 一致）
+    # 单工具报告口径：full delta-method SE（含暴露不确定项），与 04_/77_ 一致
+    se_full = se_wr if b_out == 0 else abs(wr) * math.sqrt((se_out / b_out) ** 2 + (r["se"] / r["beta"]) ** 2)
     ivs.append({"pos": r["pos"], "hg19": r["hg19"], "ea": r["ea"], "oa": r["oa"],
                 "beta": r["beta"], "se": r["se"], "pv": r["pv"], "rsid": r["rsid"],
-                "b_out": b_out, "se_out": se_out, "wr": wr, "se_wr": se_wr,
+                "b_out": b_out, "se_out": se_out, "wr": wr, "se_wr": se_wr, "se_full": se_full,
                 "w": 1.0 / se_wr ** 2, "F": (r["beta"] / r["se"]) ** 2})
     print(f"  chr11:{r['pos']:,} {r['ea']}/{r['oa']} b_exp={r['beta']:.4f} F={(r['beta']/r['se'])**2:.0f} "
-          f"Wald_OR={math.exp(wr):.3f} ({math.exp(wr - 1.96 * se_wr):.3f}-{math.exp(wr + 1.96 * se_wr):.3f}) p={z2p(wr / se_wr):.2e}")
+          f"Wald_OR={math.exp(wr):.3f} ({math.exp(wr - 1.96 * se_full):.3f}-{math.exp(wr + 1.96 * se_full):.3f}) p={z2p(wr / se_full):.2e}")
 
 n = len(ivs)
 if n < 2:
@@ -136,8 +139,8 @@ with open(OUT_TSV, "w", newline="", encoding="utf-8") as fh:
     for i in ivs:
         w.writerow([i["pos"], i["hg19"], i["ea"], i["oa"], round(i["beta"], 6), round(i["se"], 6),
                     round(i["F"], 1), f"{i['pv']:.3e}", round(i["b_out"], 6), round(i["se_out"], 6),
-                    round(math.exp(i["wr"]), 4), round(math.exp(i["wr"] - 1.96 * i["se_wr"]), 4),
-                    round(math.exp(i["wr"] + 1.96 * i["se_wr"]), 4), f"{z2p(i['wr'] / i['se_wr']):.3e}"])
+                    round(math.exp(i["wr"]), 4), round(math.exp(i["wr"] - 1.96 * i["se_full"]), 4),
+                    round(math.exp(i["wr"] + 1.96 * i["se_full"]), 4), f"{z2p(i['wr'] / i['se_full']):.3e}"])
 print(f"\n-> {OUT_TSV}")
 
 # 4) 1000G EAS 两两 r²（Ensembl pairwise，window 无关）

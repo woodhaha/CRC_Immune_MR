@@ -3,8 +3,8 @@
 
 (a) CellOracle: top upstream TF -> SERPING1 edges (cell-type-specific GRN).
 (b) CellOracle: in-silico STAT1 vs STAT3 knockout -> SERPING1 delta per cell type.
-(c) GRNBoost2: cell-type-agnostic top TF -> SERPING1 importance.
-(d) GRNBoost2: STAT1 importance across SERPING1 + ISG / complement controls.
+(c) Gradient-boosted regression: cell-type-agnostic top TF -> SERPING1 importance.
+(d) Gradient-boosted regression: STAT1 importance across SERPING1 + ISG / complement controls.
 """
 import os
 import sys
@@ -47,7 +47,7 @@ stat3 = ko_means(DELTA_STAT3)
 # show cell types with a meaningful effect; the remaining 13 have |delta| < 0.01
 clusters = [c for c in stat1.sort_values().index if abs(stat1[c]) >= 0.01]
 
-# =================== GRNBoost2 (c, d) ===================
+# =================== Gradient-boosted regression (c, d) ===================
 GB = os.path.join(DATA, "grnboost2_serping1_adj.tsv")
 gb = pd.read_csv(GB, sep="\t")
 IFN_STAT = {"STAT1", "STAT2", "STAT3", "STAT4", "STAT5A", "STAT5B", "STAT6",
@@ -87,7 +87,7 @@ ax.set_yticks(y)
 ax.set_yticklabels([f"{s}  ({c})" for s, c in zip(top["source"], top["cluster"])], fontsize=7.5)
 ax.set_xlabel("TF → SERPING1 coefficient")
 ax.set_xlim(-0.19, 0.19)
-ax.set_title("CellOracle: top upstream regulators", fontsize=8)
+ax.set_title("CellOracle: top upstream regulators", fontsize=8.5)
 ax.legend(handles=[mpatches.Patch(color=C["hl"], label="STAT1 / STAT3"),
                    mpatches.Patch(color=C["neutral"], label="other TF")],
           frameon=False, loc="lower right", fontsize=7)
@@ -104,18 +104,18 @@ ax.set_yticks(y)
 ax.set_yticklabels(clusters, fontsize=7.5)
 ax.set_xlabel("Δ SERPING1 (in-silico KO)")
 ax.set_xlim(-0.34, 0.02)
-ax.set_title("CellOracle: STAT1 vs STAT3 KO (top 6 cell types)", fontsize=8)
+ax.set_title("CellOracle: STAT1 vs STAT3 KO (top 6 cell types)", fontsize=8.5)
 ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.02, 0.98), fontsize=7)
 panel_label(ax, "b")
 
-# ---- (c) GRNBoost2 top TF importance ----
+# ---- (c) Gradient-boosted top TF importance ----
 ax = axes[1, 0]
 y = np.arange(len(serp))
 ax.barh(y, serp["importance"].values, color=gcat, height=0.62)
 ax.set_yticks(y)
 ax.set_yticklabels(serp["TF"], fontsize=7.5)
 ax.set_xlabel("Feature importance (TF → SERPING1)")
-ax.set_title("GRNBoost2: top SERPING1 regulators", fontsize=8)
+ax.set_title("Gradient-boosted: top SERPING1 regulators", fontsize=8.5)
 ax.set_xlim(0, serp["importance"].max() * 1.12)
 sidx = np.where(serp.TF.values == "STAT1")[0][0]
 ax.text(serp["importance"].values[sidx] + 0.004, y[sidx],
@@ -127,7 +127,7 @@ ax.legend(handles=[
     frameon=False, loc="lower right", fontsize=7)
 panel_label(ax, "c")
 
-# ---- (d) GRNBoost2 STAT1 across targets ----
+# ---- (d) Gradient-boosted STAT1 across targets ----
 ax = axes[1, 1]
 colors = [IFN_COLOR if t == "SERPING1" else (MES_COLOR if t in isg else C["neutral"])
           for t in rows["target"]]
@@ -135,7 +135,7 @@ ax.barh(np.arange(len(rows)), rows["imp"].values, color=colors, height=0.6)
 ax.set_yticks(np.arange(len(rows)))
 ax.set_yticklabels(rows["target"], fontsize=7.5)
 ax.set_xlabel("STAT1 feature importance")
-ax.set_title("GRNBoost2: STAT1 primary in ISGs only", fontsize=8)
+ax.set_title("Gradient-boosted: STAT1 primary in ISGs only", fontsize=8.5)
 ax.set_xlim(0, rows["imp"].max() * 1.15)
 for i, (t, imp, rank) in enumerate(zip(rows["target"], rows["imp"], rows["rank"])):
     ax.text(imp, i, f"  rank {rank}/1,823", va="center", fontsize=7, color=C["ink"])

@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-**"Genetically predicted SERPING1 expression and colorectal cancer risk: affinity-proteomics instruments report reagent binding, not protein abundance"**
+**"Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL is confounded by the V480M missense variant"**
 
 ## Summary
 
@@ -36,7 +36,7 @@ Scripts are numbered in analysis order:
 - `57`–`64` — adjudication/CPTAC/trans-ancestry/East-Asian replication figures, single-cell clinical
 - `65`–`70` — East Asian-only CRC GWAS interrogation (GCST009869) + GSE144735 single-cell replication
 - `71`–`75` — display inventory, locus-evidence figure, atlas replication, CRLM cohort
-- `99` — unified figures
+- `99` — deprecated legacy unified figures (guarded; current generators are the numbered scripts above)
 
 Reproduce any estimate by running the corresponding numbered script against the public datasets listed above.
 

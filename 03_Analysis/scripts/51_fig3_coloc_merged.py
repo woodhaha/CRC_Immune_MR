@@ -2,7 +2,7 @@
 """Fig 3 = 两面板共定位图（(a) 区域关联 twin-axis + (b) 配对散点）。
 
 为什么存在：11-16 的决定是把「原 Fig3 散点」和「原 FigS1 locuszoom（twin 轴区域关联）」合并成
-两面板 Fig 3；但两个旧脚本各自只画其中一半——`34_fig3_coloc_beauty.py` 只画散点、
+两面板 Fig 3；但两个旧脚本各自只画其中一半——`34_fig3_coloc_scatter_legacy.py`（已废弃）只画散点、
 `figs_supplementary.py:fig_s1_locuszoom()` 只画区域关联。重跑单面板脚本会把已合并的图
 **降级成单面板**（本轮就踩过：caption 被改成单面板去迁就退化的图，方向反了）。
 本脚本把两半合成一张图，输出稿件用的 Fig3_SERPING1_coloc.{pdf,png}。
@@ -17,6 +17,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import rcParams
+from matplotlib.colors import Normalize
+from matplotlib.cm import viridis, ScalarMappable
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,8 +73,13 @@ ax1.legend(handles=[Line2D([0], [0], marker="o", linestyle="none", color=C["risk
 panel_label(ax1, "a")
 
 # ---- (b) 配对散点（按 CRC 显著性 viridis 渐变）----
-sc = ax3.scatter(lp_c, lc_c, s=12, c=C["neutral"], alpha=0.75,
+norm_b = Normalize(vmin=0, vmax=LC_CAP)
+sc = ax3.scatter(lp_c, lc_c, s=12, c=viridis(norm_b(lc_c)), alpha=0.75,
                  edgecolors="none", zorder=2, rasterized=True)
+cbar = fig.colorbar(ScalarMappable(norm=norm_b, cmap=viridis), ax=ax3,
+                    shrink=0.85, pad=0.02)
+cbar.set_label(r"$-\log_{10}(P)$ CRC", fontsize=7)
+cbar.ax.tick_params(labelsize=6)
 ax3.scatter([lp_c[lead]], [lc_c[lead]], s=70, c=C["risk"], edgecolors=C["ink"],
             linewidths=0.8, zorder=4)
 ax3.annotate("Lead pQTL\n(rs34052104)", (lp_c[lead], lc_c[lead]), textcoords="offset points",

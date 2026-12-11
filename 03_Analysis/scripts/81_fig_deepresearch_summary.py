@@ -23,8 +23,8 @@ fig, (axA, axB) = plt.subplots(1, 2, figsize=(6.85, 3.25), gridspec_kw={"width_r
 
 # ---- Panel A: forest ----
 rows = [
-    ("pQTL (CKB, EAS)",        1.101, 1.048, 1.157, C["pqtl"], "protein"),
-    ("eQTL (eQTLGen, EUR)",    1.430, 1.190, 1.719, C["eur"],  "expression"),
+    ("pQTL (CKB, EAS)",        1.101, 1.047, 1.157, C["pqtl"], "protein"),
+    ("eQTL (eQTLGen, EUR)",    1.430, 1.189, 1.721, C["eur"],  "expression"),
     ("eQTL (MAEEA, EAS meta)", 1.265, 1.110, 1.442, C["eas"],  "expression"),
     ("eQTL (CBEA, Chinese)",   1.216, 1.090, 1.356, C["eas"],  "expression"),
     ("Trans-ancestry meta",    1.016, 0.995, 1.037, C["meta"], "expression"),
@@ -40,7 +40,7 @@ axA.set_xscale("log"); axA.set_xlim(0.95, 2.05); axA.minorticks_off()
 axA.set_xticks([1.0, 1.1, 1.25, 1.5, 1.8]); axA.set_xticklabels(["1.0", "1.1", "1.25", "1.5", "1.8"])
 axA.set_xlabel("Odds ratio per SD (95% CI), log scale", fontsize=9)
 axA.set_title("(a) SERPING1 $\\rightarrow$ CRC estimates", fontsize=10, fontweight="bold", loc="left")
-axA.text(0.98, 0.02, "EAS ancestry-matched replication\nof the EUR expression signal", transform=axA.transAxes,
+axA.text(0.98, 0.02, "EAS ancestry-matched re-estimation\nof the EUR expression signal", transform=axA.transAxes,
          ha="right", va="bottom", fontsize=7, style="italic", color="#555555")
 
 # ---- Panel B: coloc PP.H4 prior ladder ----

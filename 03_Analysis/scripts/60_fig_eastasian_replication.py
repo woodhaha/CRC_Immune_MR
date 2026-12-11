@@ -326,7 +326,7 @@ for k, (title, labH, labL, gH, gL, ylab, ptex) in enumerate(msi_panels):
     ax.set_xticks([1, 2])
     ax.set_xticklabels([f"{labH}\nn={len(gH)}", f"{labL}\nn={len(gL)}"], fontsize=8)
     ax.set_ylabel(ylab, fontsize=8)
-    ax.set_title(title, fontsize=8)
+    ax.set_title(title, fontsize=8.5)
     ax.text(0.5, 0.97, f"P={ptex}", transform=ax.transAxes, ha="center", va="top",
             fontsize=8, color=INK)
     ax.tick_params(axis="both", labelsize=8)

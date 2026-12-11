@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fig4 两面板 KM：(a) TCGA OS + (b) GSE14333 DFS。加 number-at-risk 表 + 删失标记。"""
+"""Fig4 两面板 KM：(a) TCGA OS + (b) GSE14333 DFS。加 number-at-risk 表 + 删失标记。
+DEPRECATED (2026-12-11 audit): 遗留脚本，HR 1.149 是旧手打常量；现行 Fig4 由
+37_fig4_clinical.py 自算 cox_per_sd()（HR 1.153）生成，勿运行本脚本。"""
 import csv
 import numpy as np
 import matplotlib

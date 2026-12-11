@@ -136,10 +136,10 @@
       "0.036": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "not directionally coherent": [
+      "not replicated in our East Asian data": [
         "04_Manuscript/cover_letter.md"
       ],
-      "do not form a coherent directional model": [
+      "do not replicate the European drug-target C1QB": [
         "04_Manuscript/Submission_EJE.tex"
       ],
       "Main text:": [
@@ -219,6 +219,40 @@
       ],
       "\\documentclass[12pt,a4paper]{article}": [
         "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.58\\times10^{-4}": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.50\\times10^{-4}": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.189--1.721": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.189–1.721": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "1.047--1.157": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "BH-FDR 0.139": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "FDR = 0.056": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "ranked 14th": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "delta method including exposure uncertainty": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.58×10⁻⁴": [
+        "04_Manuscript/cover_letter.md"
+      ],
+      "647 primary tumors": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/Supplementary_Figures.md"
       ]
     },
     "must_not_contain": {
@@ -379,6 +413,79 @@
         "04_Manuscript/Submission_EJE.tex"
       ],
       "margin=2.5cm": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.36\\times10^{-4}": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "1.45\\times10^{-4}": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "1.190--1.719": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.048--1.157": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "0.424--0.761": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.77\\times10^{-3}": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "ranked 18th": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "three aptamers reached FDR": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "8.8\\times10^{-14}": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "BH-FDR 0.110": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "FDR = 0.024": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "0.096 transcriptome-wide": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "1.36×10⁻⁴": [
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "1.45×10⁻⁴": [
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "BH-FDR = 0.110": [
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "FDR = 0.096": [
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "only two proteins at FDR": [
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "eQTLGen mRNA (EUR n=31684)": [
+        "04_Manuscript/Supplementary_Tables.md"
+      ],
+      "no abundance change detected on": [
+        "04_Manuscript/STROBE_MR_checklist_EN.md"
+      ],
+      "C3 +2.14": [
+        "04_Manuscript/Supplementary_Figures.md"
+      ],
+      "C3 log2FC $+2.14$": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "except NOS2, $P = 0.066$": [
         "04_Manuscript/Submission_EJE.tex"
       ]
     }

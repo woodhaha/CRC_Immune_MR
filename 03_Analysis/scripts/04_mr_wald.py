@@ -36,8 +36,10 @@ def load_out(fn):
 out = {"CRC": load_out(os.path.join("03_Analysis", "data", "outcome_CC.tsv")),
        "GC": load_out(os.path.join("03_Analysis", "data", "outcome_GC.tsv"))}
 
-def wald(EA, REF, b_exp, o):
-    """对齐结局 beta 到暴露 effect allele(EA)，返回 Wald ratio"""
+def wald(EA, REF, b_exp, se_exp, o):
+    """对齐结局 beta 到暴露 effect allele(EA)，返回 Wald ratio。
+    SE 用完整 delta-method（含暴露不确定项）：SE=|b_mr|*sqrt((se_out/b_out)^2+(se_exp/b_exp)^2)。
+    单 IV 强工具下暴露项极小，P 近似等于工具处结局 GWAS P（见 Methods/Limitations）。"""
     oEA, oOA, b_out, se_out = o["effect_allele"], o["other_allele"], float(o["beta"]), float(o["se"])
     if oEA == EA:
         pass
@@ -46,7 +48,7 @@ def wald(EA, REF, b_exp, o):
     else:
         return None        # 多等位/链方向不明确，跳过
     b_mr = b_out / b_exp
-    se_mr = abs(se_out / b_exp)
+    se_mr = abs(se_out / b_exp) if b_out == 0 else abs(b_mr) * sqrt((se_out / b_out) ** 2 + (se_exp / b_exp) ** 2)
     p = 2 * (1 - stats.norm.cdf(abs(b_mr / se_mr))) if se_mr > 0 else 1.0
     return b_mr, se_mr, p, o["SNP"]
 
@@ -66,7 +68,7 @@ for r in inst:
         o = out[oname].get(key)
         if o is None:
             continue
-        w = wald(EA, REF, b_exp, o)
+        w = wald(EA, REF, b_exp, float(r["SE"]), o)
         if w is None:
             continue
         b_mr, se_mr, p, snp = w

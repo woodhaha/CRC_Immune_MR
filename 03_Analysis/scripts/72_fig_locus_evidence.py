@@ -30,7 +30,14 @@ from plot_style import C, panel_label, save
 
 DATA = Path("03_Analysis/data")
 NSIG = -math.log10(5e-8)
-LU_LO, LU_HI = 57.35, 57.85          # GCST009869 实际交代的窗口
+# GCST009869 窗口按 GRCh38 57.35-57.85Mb 过滤（65_/67_ 同口径）；panel a 的 coloc/BBJ
+# 轨迹是 hg19，故 span 边界 liftover 到 hg19 显示（2026-12-11 audit：Lu 落盘已转真 hg19）。
+from pyliftover import LiftOver
+_lo19 = LiftOver(str(Path("02_Data/GWAS/hg38ToHg19.over.chain.gz")))
+def _lift_mb(pos38):
+    r = _lo19.convert_coordinate("chr11", pos38)
+    return r[0][1] / 1e6 if r else None
+LU_LO, LU_HI = _lift_mb(57_350_000), _lift_mb(57_850_000)
 
 
 def nl(p):
@@ -159,12 +166,22 @@ def main():
                  xy=(obs_bbj, .30), xytext=(obs_bbj + .55, .22), fontsize=5.9, color=C["hl"],
                  arrowprops=dict(arrowstyle="-", color=C["hl"], lw=.7))
     # Lu 的区域 min p 与窗口变体数都从它自己的 tsv 现算，不写常量
-    lu_min_p, lu_k = min((y for _, y in lu if y is not None), default=None), len(lu)
-    obs_lu = lu_min_p
+    # 2026-12-11 audit 修：区域最小 P = max(-log10P)；原误取 min(-log10P)（=最大 P），
+    # 值落在 xlim 外导致竖线+注释被整体裁剪、图中静默缺失。
+    lu_k = len(lu)
+    obs_lu = max((y for _, y in lu if y is not None), default=None)
     lu_ref = -math.log10(max(1 - 0.5 ** (1.0 / lu_k), 1e-300))   # k 个独立均匀 p 的 min 中位数
+    # Lu 自己的匹配窗口经验零分布中位数（与 Discussion/STROBE 同基准，2026-12-11 audit 对齐）
+    lu_row = next(r for r in csv.DictReader(open(DATA / "gcst009869_bbj_matched_window.tsv",
+                  encoding="utf-8"), delimiter="\t") if r["dataset"] == "Lu")
+    lu_emp = nl(lu_row["null_median_min_p"])
+    assert obs_lu is not None and abs(obs_lu - nl(lu_row["min_p"])) < 0.005, \
+        f"Lu region min {obs_lu} 与存档 {lu_row['min_p']} 不符"
+    assert lu_k == int(lu_row["k_window"]), f"Lu window k {lu_k} != {lu_row['k_window']}"
     axc.axvline(obs_lu, color=C["protect"], lw=1.4, ls="-.")
-    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f}  (k={lu_k:,})\nbelow its own uniform\nreference {lu_ref:.2f}",
+    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f}  (k={lu_k:,})\nbelow its empirical-null\nmedian {lu_emp:.2f} (uniform {lu_ref:.2f})",
                  xy=(obs_lu, .78), xytext=(obs_lu + .55, .62), fontsize=5.9, color=C["protect"],
+                 bbox=dict(facecolor="white", alpha=.75, edgecolor="none", pad=1.2),
                  arrowprops=dict(arrowstyle="-", color=C["protect"], lw=.7))
     axc.set_xlabel(r"window-minimum $-\log_{10} P$")
     axc.set_ylabel("empirical CDF")

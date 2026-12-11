@@ -136,8 +136,9 @@ if len(ivs) >= 2:
     se = math.sqrt(1.0 / W)
     print(f"\nIVW ({len(ivs)} IV, GCST90129505 254,791 人): OR={math.exp(b):.3f} "
           f"({math.exp(b-1.96*se):.3f}-{math.exp(b+1.96*se):.3f}) p={z2p(b/se):.3g}")
-print("\n对照：BBJ 东亚 8,305 例 → OR 1.101 (1.048-1.157) p=1.45e-4；"
-      "BBJ+UKB+FinnGen META 14,886 例 → OR 1.047 (1.017-1.077) p=1.77e-3")
+print("\n对照：BBJ 东亚 8,305 例 → OR 1.101 (1.047-1.157) p=1.58e-4；"
+      "BBJ+UKB+FinnGen META 14,886 例 → OR 1.047 (1.017-1.077) p=1.84e-3"
+      "（full delta-method SE，2026-12-11 统一口径）")
 
 with open(OUT, "w", newline="", encoding="utf-8") as fh:
     w = csv.writer(fh, delimiter="\t")

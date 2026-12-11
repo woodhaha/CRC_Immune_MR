@@ -161,6 +161,6 @@ box_panel(axes[2], rh, rl, "SERPING1 mRNA (log2, RNA-seq)",
 panel_label(axes[2], "c")
 
 fig.suptitle("CPTAC-2 COAD tumor proteogenomics (Vasaikar 2019; mass-spec proteomics)",
-             fontsize=9.5, y=1.02)
+             fontsize=10, y=1.02)
 plt.subplots_adjust(left=0.07, right=0.985, bottom=0.16, top=0.84, wspace=0.34)
 save(fig, "Fig10_cptac_proteogenomics")

@@ -32,7 +32,7 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 
 STEP = 37                      # 系统抽样步长（质数，避免与任何周期性对齐）
 WIN_P_LU = 0.00286             # 65 脚本实测：chr11 SERPING1 窗口 min p（Lu）
-WIN_K_LU = 902                 # 该窗口内变体数
+WIN_K_LU = 1050                # 该窗口内变体数（与正文一致；旧值 902 是错的，见 matched_window_bbj_vs_lu.log）
 BBJ_RSIDS = {"rs28362951", "rs4926", "rs34052104", "rs10896632",
              "rs78125584", "rs117540908"}
 BBJ_WINDOW = ("11", 57_400_000, 57_850_000)   # hg19；BBJ v3 = hg19

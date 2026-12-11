@@ -67,11 +67,16 @@ for s in signals:
         continue
     b_exp = float(s[ix["beta"]]); se_exp = float(s[ix["se"]])
     wr = b_out / b_exp
-    se_wr = se_out / abs(b_exp)
+    se_wr = se_out / abs(b_exp)   # IVW 权重用一阶近似（固定效应 IVW 惯例）
+    # 单工具报告口径：full delta-method SE（含暴露不确定项），与 04_/77_ 一致
+    se_wr_full = se_wr if b_out == 0 else abs(wr) * math.sqrt((se_out / b_out) ** 2 + (se_exp / b_exp) ** 2)
+    p_full = 2 * (1 - stats.norm.cdf(abs(wr / se_wr_full)))
     w = 1.0 / se_wr**2
     ratios.append((s[ix["rs"]], b_exp, se_exp, b_out, se_out, wr, se_wr, w))
     print(f"  rs{s[ix['rs']]}  b_exp={b_exp:.4f} se_exp={se_exp:.4f} | "
-          f"b_out={b_out:.4f} se_out={se_out:.4f} | Wald={wr:.4f} se_wald={se_wr:.4f}")
+          f"b_out={b_out:.4f} se_out={se_out:.4f} | Wald={wr:.4f} se_wald={se_wr:.4f} "
+          f"se_full={se_wr_full:.4f} OR={math.exp(wr):.3f} "
+          f"CI_full={math.exp(wr-1.96*se_wr_full):.3f}-{math.exp(wr+1.96*se_wr_full):.3f} p_full={p_full:.2e}")
 
 num = sum(r[7]*r[5] for r in ratios)
 den = sum(r[7] for r in ratios)

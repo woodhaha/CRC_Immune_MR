@@ -5,7 +5,7 @@
 import csv, re, gzip
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import save
+from plot_style import panel_label, save
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -111,8 +111,8 @@ for r in prots:
         annotate_pt(ax, "SERPING1", r["b_mr"], -np.log10(r["pval"]), (4, 4), ORANGE, "bold")
 ax.set_xlabel("log(OR) [cis-pQTL → CRC]")
 ax.set_ylabel("$-\log_{10}(P)$")
-ax.text(-0.05, 1.06, "a", transform=ax.transAxes, fontsize=11, fontweight="bold", va="top")
-ax.set_title("Proteome-wide MR (n = %d)" % len(prots), fontsize=8)
+panel_label(ax, "a")
+ax.set_title("Proteome-wide MR (n = %d)" % len(prots), fontsize=8.5)
 
 # (b) 全蛋白组 manhattan
 ax = fig.add_subplot(gs[0, 1])
@@ -132,8 +132,8 @@ for i, r in enumerate(prots):
         annotate_pt(ax, "ALDH2", xpos[i], -np.log10(r["pval"]), (4, -10), BLUE, "bold")
     elif r["protein"] == "SERPING1":
         annotate_pt(ax, "SERPING1", xpos[i], -np.log10(r["pval"]), (4, -8), ORANGE, "bold")
-ax.text(-0.03, 1.06, "b", transform=ax.transAxes, fontsize=11, fontweight="bold", va="top")
-ax.set_title("Proteome-wide MR: Manhattan", fontsize=8)
+panel_label(ax, "b")
+ax.set_title("Proteome-wide MR: Manhattan", fontsize=8.5)
 
 # (c) 全转录组 volcano
 ax = fig.add_subplot(gs[1, 0])
@@ -154,8 +154,8 @@ for r in trows:
         annotate_pt(ax, r["gene"], r["b_mr"], -np.log10(r["pval"]), SIG_OFF[r["gene"]], RED)
 ax.set_xlabel("log(OR) [cis-eQTL → CRC]")
 ax.set_ylabel("$-\log_{10}(P)$")
-ax.text(-0.05, 1.06, "c", transform=ax.transAxes, fontsize=11, fontweight="bold", va="top")
-ax.set_title("Transcriptome-wide MR (n = %d)" % len(trows), fontsize=8)
+panel_label(ax, "c")
+ax.set_title("Transcriptome-wide MR (n = %d)" % len(trows), fontsize=8.5)
 
 # (d) 全转录组 manhattan
 ax = fig.add_subplot(gs[1, 1])
@@ -176,8 +176,8 @@ for i, r in enumerate(trows):
         annotate_pt(ax, "SERPING1", xpos[i], -np.log10(r["pval"]), MAN_OFF["SERPING1"], ORANGE, "bold")
     elif r["gene"] in SIG:
         annotate_pt(ax, r["gene"], xpos[i], -np.log10(r["pval"]), MAN_OFF[r["gene"]], RED)
-ax.text(-0.03, 1.06, "d", transform=ax.transAxes, fontsize=11, fontweight="bold", va="top")
-ax.set_title("Transcriptome-wide MR: Manhattan", fontsize=8)
+panel_label(ax, "d")
+ax.set_title("Transcriptome-wide MR: Manhattan", fontsize=8.5)
 
 # 每个面板各配一个 colorbar（蛋白组行 vmax=P_VMAX，转录组行 vmax=T_VMAX）
 for ax_panel, vmax, tag in [(fig.axes[0], P_VMAX, "proteome"),

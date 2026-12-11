@@ -77,7 +77,7 @@ bonf_eq = 0.05 / N_EQTL
 lines = []
 lines.append(f"## Table 3. Complement cascade-wide Mendelian randomization")
 lines.append(f"")
-lines.append(f"Cis-pQTL and cis-eQTL Mendelian randomization across {len(comp)} complement genes (Bonferroni threshold: pQTL P < {bonf_pq:.2e}, eQTL P < {bonf_eq:.2e}). SERPING1 is the only Bonferroni-significant causal gene.")
+lines.append(f"Cis-pQTL and cis-eQTL Mendelian randomization across {len(comp)} complement genes (Bonferroni threshold: pQTL P < {bonf_pq:.2e}, eQTL P < {bonf_eq:.2e}). SERPING1 is the only gene with a Bonferroni-significant MR association.")
 lines.append(f"")
 lines.append(f"| Gene | Class | cis-pQTL F | pQTL OR (CRC) | pQTL P | cis-eQTL F | eQTL OR (CRC) | eQTL P |")
 lines.append(f"|---|---|---|---|---|---|---|---|")

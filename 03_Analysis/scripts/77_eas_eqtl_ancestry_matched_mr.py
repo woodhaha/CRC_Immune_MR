@@ -87,7 +87,7 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(results[0].keys()), delimiter="\t")
         w.writeheader(); w.writerows(results)
     print("saved", out)
-    print("\nReference: eQTLGen EUR OR 1.430 (1.190-1.719) P=1.36e-4")
+    print("\nReference: eQTLGen EUR OR 1.430 (1.189-1.721) P=1.50e-4")
     print("NOTE: MAEEA meta includes CBEA+JCTF -> not independent of CBEA.")
     print("NOTE: browser lists significant cis pairs only; single-lead Wald valid, coloc needs full nominal stats.")
 

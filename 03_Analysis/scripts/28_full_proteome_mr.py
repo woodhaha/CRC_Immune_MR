@@ -77,7 +77,7 @@ with zipfile.ZipFile(ZIP) as z, gzip.open(z.open(INNER), "rt") as fh:
 print(f"BBJ 结局命中: {len(out)}/{len(non_mhc)}")
 
 # ---- 3. Wald MR + 等位对齐 ----
-def wald(EA, REF, b_exp, o):
+def wald(EA, REF, b_exp, se_exp, o):
     if o["EA"] == EA:
         b_out = o["beta"]
     elif o["EA"] == REF:
@@ -85,7 +85,8 @@ def wald(EA, REF, b_exp, o):
     else:
         return None
     b_mr = b_out / b_exp
-    se_mr = abs(o["se"] / b_exp)
+    # full delta-method SE (含暴露不确定项)，与 04_/77_ 同口径
+    se_mr = abs(o["se"] / b_exp) if b_out == 0 else abs(b_mr) * sqrt((o["se"] / b_out) ** 2 + (se_exp / b_exp) ** 2)
     p = 2 * (1 - stats.norm.cdf(abs(b_mr / se_mr))) if se_mr > 0 else 1.0
     return b_mr, se_mr, p
 
@@ -94,7 +95,7 @@ for r in non_mhc:
     o = out.get(id(r))
     if o is None:
         continue
-    w = wald(r["EA"], r["REF"], r["BETA"], o)
+    w = wald(r["EA"], r["REF"], r["BETA"], r["SE"], o)
     if w is None:
         continue
     b_mr, se_mr, p = w

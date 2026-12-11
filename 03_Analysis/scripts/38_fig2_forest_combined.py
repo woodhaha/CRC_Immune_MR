@@ -83,10 +83,14 @@ _IV = list(csv.DictReader(open(os.path.join(os.path.dirname(__file__), "..", "da
 
 
 def _wrow(r):
-    """tsv 行 -> (beta_wald, se_wald, 权重, F)。CI 反解 se。"""
+    """tsv 行 -> (beta_wald, se_display, 权重, F)。
+    显示 CI 用 full-delta（wald_lo/hi 反解）；IVW 权重用一阶 se_out/|beta_exp|，
+    与 46_multiv_repro.py pooled() 同口径（2026-12-11 audit 修：原从 full-delta CI
+    反解权重，与正文报告的 IVW 1.098 (1.052-1.146) 差 0.001）。"""
     wr = math.log(float(r["wald_or"]))
     se = (math.log(float(r["wald_hi"])) - wr) / 1.96
-    return wr, se, 1.0 / se ** 2, float(r["F"]), int(r["hg38_pos"])
+    se_w = float(r["se_out"]) / abs(float(r["beta_exp"]))
+    return wr, se, 1.0 / se_w ** 2, float(r["F"]), int(r["hg38_pos"])
 
 
 _W = [_wrow(r) for r in _IV]
@@ -131,7 +135,7 @@ with open(os.path.join(_DATA, "coloc_serping1.tsv"), encoding="utf-8") as _fh:
 assert abs(_rows_d_lead_p - 1.3e-283) / 1.3e-283 < 0.1, \
     f"lead pQTL P={_rows_d_lead_p:.1e} 偏离稿件 1.3e-283"
 rows_d = [
-    ("pQTL lead (P = %.1e)" % _rows_d_lead_p, *pqtl_crc, "risk"),
+    ("pQTL lead", *pqtl_crc, "risk"),
     ("pQTL relaxed threshold (P<5e-6)", *pqtl_crc, "risk"),
 ]
 

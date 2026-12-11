@@ -3,8 +3,9 @@
 
 Why this exists
 ---------------
-The manuscript's headline result (CKB SomaScan pQTL, OR 1.101, P = 1.45e-4,
-FDR 0.024) and its claimed orthogonal confirmations all sit on ONE ~10 kb
+The manuscript's headline result (CKB SomaScan pQTL, OR 1.101, P = 1.58e-4,
+FDR 0.027; full delta-method SE, 2026-12-11 unification) and its claimed
+orthogonal confirmations all sit on ONE ~10 kb
 haplotype block at chr11q12.1.  This script establishes that, from local data
 plus Ensembl REST, and reports the effect each resource assigns to the same
 haplotype so the manuscript's interpretation can be checked.
@@ -20,7 +21,7 @@ Findings (reproduced by running this script):
         CKB SomaScan  (aptamer, EAS n=3,965)   +1.138   (F = 1295)
         ProteoNexus Olink (antibody, EUR n=33,325)  -0.193
       -> opposite sign, 6x magnitude difference, same variant.
-  * Effect on SERPING1 mRNA (eQTLGen whole blood, EUR n=31,684): Z = +34.0
+  * Effect on SERPING1 mRNA (eQTLGen whole blood, EUR n=31,568; consortium 31,684): Z = +34.0
       -> mRNA rises on the V480M haplotype (artifact-immune layer).
   * Effect on CRC (BBJ, 8,305 cases): log-OR = +0.1092, P = 1.46e-4.
   * Both CKB aptamers for SERPING1 carry the identical outcome P (1.45e-4 /
@@ -138,7 +139,7 @@ with gzip.open(EQ, "rt") as fh:
 eqtop = best
 print(f"  eQTLGen mRNA   {eqtop[eix['SNP']]} chr{eqtop[eix['SNPChr']]}:{eqtop[eix['SNPPos']]} "
       f"assessed={eqtop[eix['AssessedAllele']]} Z={eqtop[eix['Zscore']]} P={eqtop[eix['Pvalue']]}")
-rows.append(dict(check="exposure", variant="eQTLGen mRNA (EUR n=31684)",
+rows.append(dict(check="exposure", variant="eQTLGen mRNA (EUR n=31568)",
                  value=f"Z={eqtop[eix['Zscore']]}",
                  detail=f"{eqtop[eix['SNP']]} assessed={eqtop[eix['AssessedAllele']]} P={eqtop[eix['Pvalue']]}"))
 
@@ -192,14 +193,17 @@ for pos, rs in ivw:
         print(f"  {rs}: missing (exp={e is not None} out={o is not None})")
         continue
     b_exp = float(e[pix["beta"]])
+    se_exp = float(e[pix["se"]])
     b_out = float(o[bx["BETA"]]) if o[bx["Allele2"]] == e[pix["allele1"]] else -float(o[bx["BETA"]])
     se_out = float(o[bx["SE"]])
     wr = b_out / b_exp
-    se_wr = se_out / abs(b_exp)
-    pv = 2 * stats.norm.sf(abs(wr / se_wr))
+    se_wr = se_out / abs(b_exp)   # IVW 权重用一阶近似（与 23_ 一致）
+    # 单工具报告口径：full delta-method SE（含暴露不确定项），与 04_/77_ 一致
+    se_full = se_wr if b_out == 0 else abs(wr) * math.sqrt((se_out / b_out) ** 2 + (se_exp / b_exp) ** 2)
+    pv = 2 * stats.norm.sf(abs(wr / se_full))
     ratios.append((rs, wr, se_wr))
     print(f"  {rs:<13} b_exp={b_exp:+.4f} b_out={b_out:+.4f} WaldOR={math.exp(wr):.3f} "
-          f"({math.exp(wr-1.96*se_wr):.3f}-{math.exp(wr+1.96*se_wr):.3f}) p={pv:.2e}")
+          f"({math.exp(wr-1.96*se_full):.3f}-{math.exp(wr+1.96*se_full):.3f}) p={pv:.2e}")
     rows.append(dict(check="eur_iv", variant=rs, value=f"OR={math.exp(wr):.3f}",
                      detail=f"b_exp={b_exp:+.4f} b_out={b_out:+.4f} p={pv:.2e}"))
 if len(ratios) == 2:

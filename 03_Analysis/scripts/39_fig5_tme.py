@@ -22,7 +22,7 @@ CAT = {
     "T细胞": ("T cell", "#8073AC"),
 }
 genes, cats, lfc, p = [], [], [], []
-for r in csv.DictReader(open(DATA + "serping1_high_low_panel.tsv"), delimiter="\t"):
+for r in csv.DictReader(open(DATA + "serping1_high_low_panel_regenerated.tsv"), delimiter="\t"):
     genes.append(r["gene"]); cats.append(r["category"])
     lfc.append(float(r["log2FC"])); p.append(float(r["p"]))
 order = np.argsort(lfc)[::-1]

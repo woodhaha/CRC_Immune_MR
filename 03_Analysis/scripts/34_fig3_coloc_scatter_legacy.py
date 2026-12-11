@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Fig3 共定位散点美化：viridis 渐变 + lead 高亮 + PP.H4 框 + cap 轴。"""
+"""DEPRECATED — Fig3 共定位散点（单面板，viridis + lead 高亮 + PP.H4 框）。
+
+已被 51_fig3_coloc_merged.py 取代（两面板：区域关联 + 共定位散点）。
+本脚本与合并版写同一输出名 Fig3_SERPING1_coloc.pdf，重跑会覆盖合并版、吃掉 (a) 面板
+=> 加硬闸门禁止运行；单面板实现仅作历史参考保留在下方。
+"""
+raise SystemExit(
+    "DEPRECATED: 34 是单面板脚本，会覆盖 Fig3 合并版（吃掉 (a) 区域关联面板）。\n"
+    "请改跑 51_fig3_coloc_merged.py（两面板）。"
+)
 import csv
 import numpy as np
 import matplotlib

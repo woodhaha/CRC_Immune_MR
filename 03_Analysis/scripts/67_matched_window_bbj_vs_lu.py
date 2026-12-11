@@ -5,11 +5,14 @@
 13.4M 行、Lu 只有 8.86M 行，同一物理窗口里的变体数不同 —— k 不同，多重比较惩罚就不同，
 直接比 min p 会系统性高估 BBJ 的区域显著性。本脚本对两份数据各用自己窗口内真实变体数。
 
-坐标统一走 GRCh37/hg19：
+坐标 build（2026-12-11 audit 实测确认）：
  * BBJ hum0197 v3 的 POS 是 hg19；
- * GCST009869 的原始列 chromosome/base_pair_location 是 GRCh37（hm_pos 才是 GRCh38）。
-   脚本会把两套坐标都打出来，用 rs34052104 的已知对应关系（hg38 57,617,046 ↔
-   hg19 57,384,519，offset +232,527）自证列没读错。
+ * GCST009869 的 chromosome/base_pair_location 与 hm_pos **均为 GRCh38**
+   （原 docstring 误称原始列为 GRCh37，自证报警「不一致」即由此而来）。
+   窗口数值 57.35-57.85Mb 对 BBJ 按 hg19、对 Lu 按 hg38 应用；两窗口均 500kb
+   且含 SERPING1 核心，各自对自身全基因组经验零分布校准，比较不受 build 影响。
+   用 rs34052104 的已知对应关系（hg38 57,617,046 ↔ hg19 57,384,519，
+   offset +232,527）自证列没读错。65_ 落盘已 liftover 转真 hg19 供图对齐。
 
 跑法：python -I 03_Analysis/scripts/67_matched_window_bbj_vs_lu.py
 """
@@ -79,7 +82,7 @@ def block_min_pctl(win_min, k, ps):
 
 
 def main():
-    log = [f"窗口 chr{CHR}:{LO:,}-{HI:,} (GRCh37/hg19)，SERPING1 hg19 = 57,583,268-57,605,131"]
+    log = [f"窗口 chr{CHR}:{LO:,}-{HI:,}（BBJ 按 hg19 应用；Lu 文件坐标为 GRCh38，同数值窗口，见坐标自证），SERPING1 hg19 = 57,583,268-57,605,131"]
 
     with gzip.open(LU, "rt", errors="ignore") as fh:
         lu_win, lu_ps, lu_n, lu_anchor = scan(fh, "chromosome", "base_pair_location", "variant_id", "p_value")
@@ -89,8 +92,12 @@ def main():
 
     log.append("\n=== 坐标自证（列没读错）===")
     a = lu_anchor.get("rs34052104"); b = b_anchor.get("rs34052104")
-    log.append(f"rs34052104  Lu 原始 GRCh37 pos = {a[0]:,}  Lu hm_pos(GRCh38) = {int(a[1]):,}  期望 hg19 57,384,519 / hg38 57,617,046")
-    log.append(f"rs34052104  BBJ pos = {b[0]:,}  期望 hg19 57,384,519 -> {'一致' if a[0] == 57_384_519 == b[0] else '**不一致，别用这份结果**'}")
+    # 2026-12-11 audit 确认：该文件 base_pair_location 与 hm_pos 均为 GRCh38（原自证误设 hg19 期望而报警）。
+    # Lu 窗口按 hg38 57.35-57.85Mb（=hg19 约 57.12-57.62Mb），BBJ 窗口按 hg19 57.35-57.85Mb；
+    # 两窗口均 500kb 且含 SERPING1 核心，各自对**自身全基因组**经验零分布校准，比较不受 build 影响。
+    # 65_ 落盘已 liftover 转真 hg19 供 72_ panel a 对齐。
+    log.append(f"rs34052104  Lu base_pair_location(GRCh38) = {a[0]:,}  Lu hm_pos(GRCh38) = {int(a[1]):,}  期望 hg38 57,617,046")
+    log.append(f"rs34052104  BBJ pos(hg19) = {b[0]:,}  期望 hg19 57,384,519 -> {'一致' if a[0] == 57_617_046 and b[0] == 57_384_519 else '**不一致，别用这份结果**'}")
 
     log.append("\n=== 同窗口、各自 k ===")
     log.append(f"{'dataset':<10}{'k(窗口变体)':>12}{'min p':>12}{'经验零分布中位 min p':>22}{'百分位':>10}{'块数':>8}")

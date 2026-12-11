@@ -11,7 +11,7 @@ Answer 4 questions the current manuscript cannot answer with plasma or mRNA alon
       (Direct mass-spec replication of the TCGA/GSE39582 mRNA finding.)
 
   Q3  Does tumor SERPING1 PROTEIN predict overall survival?
-      (Independent protein-level corroboration of the TCGA HR 1.149 mRNA finding.)
+      (Independent protein-level corroboration of the TCGA HR 1.153 mRNA finding.)
 
   Q4  Right vs left colon difference in PROTEIN?
       (Independent test of the GSE39582 lateralization claim.)
@@ -203,7 +203,7 @@ else:
     log(f"    (available attributes in this study: no survival fields; CPTAC-2 COAD survival")
     log(f"     is present in the CPTAC Data Portal only, not mirrored here)")
     log(f"    → survival corroboration must be reported as 'cannot test in CPTAC; TCGA mRNA")
-    log(f"       HR 1.149 stands as the only genetic-scale survival signal'")
+    log(f"       HR 1.153 stands as the only genetic-scale survival signal'")
 
 # Q4: right vs left — using PRIMARY_SITE (TUMOR_SITE not loaded in cBioPortal for this study)
 def side(v):
