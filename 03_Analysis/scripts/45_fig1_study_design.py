@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Fig 1 — study design (clean vector flowchart, journal style).
+"""DEPRECATED — Fig 1 的 canonical 源是 Fig1_study_design.drawio（手绘，无 py 脚本）。
 
-Discovery layer (exposure -> MR -> outcome -> lead) on top;
-validation layer (statistical / clinical / single-cell GRN) below.
-Vector output, matches plot_style.py palette.
+本脚本是旧版 matplotlib 重绘版，与 draw.io 双源并存且输出同名 Fig1_study_design，
+重跑会用旧逻辑覆盖 draw.io 导出（含陈旧 GSE39582 n=579，现已改 562）。
+2026-12-11 起弃用；改图请编辑 draw.io XML 并 draw.io.exe 重导，勿运行本脚本。
 """
 import os, sys
+raise SystemExit("DEPRECATED: Fig1 canonical source is Fig1_study_design.drawio — edit the drawio, not this script.")
 sys.path.insert(0, os.path.dirname(__file__))
 import matplotlib
 matplotlib.use("Agg")
@@ -59,7 +60,7 @@ arrow(ax, 4.9, 3.9, 4.9, 2.8)   # MR -> SERPING1 (the causal finding)
 
 # ---- validation layer ----------------------------------------------------
 box(ax, 1.7, 0.85, 2.6, 1.25, "Statistical validation\ncolocalization · Steiger\n· reverse MR", "#E6F4F2", TEAL)
-box(ax, 4.9, 0.85, 3.1, 1.25, "Clinical validation\nTCGA (n=588) · GSE39582 (n=579)\nGSE14333 (n=290)", "#E6F4F2", TEAL)
+box(ax, 4.9, 0.85, 3.1, 1.25, "Clinical validation\nTCGA (n=588) · GSE39582 (n=562)\nGSE14333 (n=290)", "#E6F4F2", TEAL)
 box(ax, 8.3, 0.85, 2.6, 1.25, "Single-cell GRN\nCellOracle\n(STAT1 / STAT3)", "#E6F4F2", TEAL)
 
 # SERPING1 -> validation (fan out)

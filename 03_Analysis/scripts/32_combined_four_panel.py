@@ -155,7 +155,7 @@ for r in trows:
 ax.set_xlabel("log(OR) [cis-eQTL → CRC]")
 ax.set_ylabel("$-\log_{10}(P)$")
 panel_label(ax, "c")
-ax.set_title("Transcriptome-wide MR (n = %d)" % len(trows), fontsize=8.5)
+ax.set_title("Transcriptome-wide MR", fontsize=8.5)
 
 # (d) 全转录组 manhattan
 ax = fig.add_subplot(gs[1, 1])
