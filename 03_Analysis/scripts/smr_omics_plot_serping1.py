@@ -31,6 +31,7 @@ VCF = Path(r"C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz")
 PANEL = Path(r"C:/Users/woodh/Documents/databases/1000G/1000G_panel.txt")
 OUT_TSV = ROOT / "03_Analysis/data/serping1_smr_locus.tsv"
 OUT_PNG = ROOT / "03_Analysis/figures/serping1_omics_smr_plot.png"
+PAIRWISE_LD = ROOT / "03_Analysis/data/serping1_smr_pairwise_ld.tsv"
 
 LO, HI = 56_300_000, 58_700_000   # SERPING1 +/- ~1.3Mb (hg19)
 
@@ -229,13 +230,25 @@ def heidi(merged, r2, rs):
     inst = []
     for m in merged[1:]:
         pos = m[0]
-        if m[7] >= 1.57e-3:                       # p_eQTL threshold
+        if m[7] >= 1.5654e-3:                     # p_eQTL threshold
             continue
         r2v = r2.get(pos, np.nan)
         if np.isnan(r2v) or r2v < 0.05 or r2v > 0.9:
             continue
         inst.append(m)
-    inst = inst[:20]
+    # LD prune (Zhu 2016 HEIDI): drop one of each pair with r2 >= 0.9
+    pw = {}
+    with open(PAIRWISE_LD, encoding="utf-8") as f:
+        f.readline()
+        for line in f:
+            q = line.rstrip("\n").split("\t")
+            pw[(q[0], q[2])] = float(q[4])
+            pw[(q[2], q[0])] = float(q[4])
+    pruned = []
+    for m in inst:
+        if all(pw.get((m[1], k[1]), 0.0) < 0.9 for k in pruned):
+            pruned.append(m)
+    inst = pruned
 
     if len(inst) < 3:
         print("HEIDI skipped: < 3 instruments after pruning")

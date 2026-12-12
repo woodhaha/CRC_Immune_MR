@@ -52,6 +52,13 @@ _qa/
 *.pkl
 *.pickle
 
+# ===== SMR tool documentation (reference only, not project artifacts) =====
+SMRguide.*
+SMRold.*
+smr.html
+smr_old.html
+smrreadme.txt
+
 # ===== OS =====
 Thumbs.db
 .DS_Store

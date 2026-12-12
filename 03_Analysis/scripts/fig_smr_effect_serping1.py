@@ -28,8 +28,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 TSV = ROOT / "03_Analysis/data/serping1_smr_locus.tsv"
 OUT = "serping1_smr_effect_plot"
 
-P_EQTL_HEIDI = 1.57e-3
-LD_LO, LD_HI, MAX_M = 0.05, 0.9, 20
+P_EQTL_HEIDI = 1.5654e-3
+LD_LO, LD_HI = 0.05, 0.9
+PAIRWISE_LD = ROOT / "03_Analysis/data/serping1_smr_pairwise_ld.tsv"
 
 
 def load():
@@ -50,7 +51,18 @@ def load():
     return rows
 
 
-def smr_heidi(rows):
+def load_pairwise_ld():
+    d = {}
+    with open(PAIRWISE_LD, encoding="utf-8") as f:
+        f.readline()
+        for line in f:
+            p = line.rstrip("\n").split("\t")
+            d[(p[0], p[2])] = float(p[4])
+            d[(p[2], p[0])] = float(p[4])
+    return d
+
+
+def smr_heidi(rows, pwld):
     top = rows[0]
     b_et, se_et = top["b_eqtl"], top["se_eqtl"]
     b_gt, se_gt = top["b_gwas"], top["se_gwas"]
@@ -60,8 +72,13 @@ def smr_heidi(rows):
 
     bhat_t = b_smr
     var_t = se_gt ** 2 / b_et ** 2 + b_gt ** 2 * se_et ** 2 / b_et ** 4
-    inst = [r for r in rows[1:]
-            if r["p_eqtl"] < P_EQTL_HEIDI and LD_LO < r["r2"] < LD_HI][:MAX_M]
+    cand = [r for r in rows[1:]
+            if r["p_eqtl"] < P_EQTL_HEIDI and LD_LO < r["r2"] < LD_HI]
+    # LD prune (Zhu 2016 HEIDI): drop one of each pair with r2 >= 0.9
+    inst = []
+    for r in cand:
+        if all(pwld.get((r["rsid"], k["rsid"]), 0.0) < 0.9 for k in inst):
+            inst.append(r)
     T = 0.0
     for r in inst:
         b_ei, se_ei = r["b_eqtl"], r["se_eqtl"]
@@ -78,7 +95,7 @@ def smr_heidi(rows):
 
 def main():
     rows = load()
-    st = smr_heidi(rows)
+    st = smr_heidi(rows, load_pairwise_ld())
     top = st["top"]
     print(f"top cis-eQTL {top['rsid']}: b_eQTL={top['b_eqtl']:.4g}  b_GWAS={top['b_gwas']:.4g}")
     print(f"b_SMR={st['b_smr']:.4g}  se={st['se_smr']:.4g}  p_SMR={st['p_smr']:.3g}")
