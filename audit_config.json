@@ -238,7 +238,7 @@
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/title_page.md"
       ],
-      "\\documentclass[12pt,a4paper]{article}": [
+      "\\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}": [
         "04_Manuscript/Submission_EJE.tex"
       ],
       "1.58\\times10^{-4}": [

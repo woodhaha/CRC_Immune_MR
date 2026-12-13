@@ -133,7 +133,7 @@ def main():
     box(ax, 5.17, 7.65, 4.45, 0.92,
         "Outcome 2 · Gastric cancer (cross-cancer control)",
         ["BioBank Japan (East Asian): 7,921 cases",
-         "SERPING1 null (pQTL P = 0.225; eQTL P = 0.220); secondary 5p13.1 PRKAA1"],
+         "SERPING1 null (pQTL P = 0.225; eQTL P = 0.220); 5p13.1 PRKAA1"],
         BLUE_BOX_FC, BLUE_BOX_EC, BLUE_TXT, body_fs=6.3)
 
     # Arrows inside Tier 1
