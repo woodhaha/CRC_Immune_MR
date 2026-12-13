@@ -207,7 +207,7 @@ rows_a = [
     ("CKB SomaScan\nseq.13710.6\nEAS, n=%s\nepitope artifact" % f"{ckb_n:,}", apt["seq.13710.6"], "epitope artifact"),
     ("CKB SomaScan\nseq.4479.14\nEAS, n=%s\nepitope artifact" % f"{ckb_n:,}", apt["seq.4479.14"], "epitope artifact"),
     ("ProteoNexus Olink\nrs10896632\nEUR, n=%s\nno MS cis signal" % f"{olink_n:,}", olink, "no MS cis signal"),
-    ("eQTLGen mRNA\nrs28362951\nEUR, n=%s\nartifact-immune" % f"{eqtl_n:,}", eqtl_mr, "artifact-immune"),
+    ("eQTLGen mRNA\nrs28362951\nEUR, n=%s\naptamer-artifact-free" % f"{eqtl_n:,}", eqtl_mr, "aptamer-artifact-free"),
 ]
 ys = [3, 2, 1, 0]
 for y, (lab, d, tag) in zip(ys, rows_a):
@@ -224,7 +224,9 @@ ax_a.set_xlim(0.35, 4.5)
 ax_a.set_xticks([0.4, 0.6, 1, 1.5, 2.5, 4])
 ax_a.set_xticklabels(["0.4", "0.6", "1", "1.5", "2.5", "4"])
 ax_a.xaxis.set_minor_formatter(plt.NullFormatter())
-ax_a.set_ylim(-0.6, 3.75)
+ax_a.set_ylim(-0.85, 3.75)
+ax_a.text(0.02, 0.03, f"MS (rs11606706): β={ms_beta:+.3f}, P={ms_p:.2f}, Pep={pep_score:.0f}",
+          transform=ax_a.transAxes, fontsize=5.8, color=INK, va="bottom", ha="left")
 ax_a.set_xlabel("MR odds ratio for CRC (95% CI), log scale", fontsize=8)
 ax_a.set_title("Discordant instruments", fontsize=8.5)
 ax_a.grid(axis="x", color=GRID, lw=0.5, zorder=0)
@@ -277,7 +279,7 @@ S9 = {
     "THY1": "not measured by MS", "PRSS3": "not measured by MS",
     "CD33": "not measured by MS", "KLK3": "not measured by MS",
     "PHPT1": "not measured by MS",
-    "PF4V1": "intermediate (probable artifact)",
+    "PF4V1": "intermediate (no cis MS)",
     "PGLYRP2": "intermediate Olink-leaning (0.76)",
     "CFHR4": "intermediate Olink-leaning (0.79)",
     "GDF15": "positive control (known artifact)",
@@ -347,7 +349,7 @@ n_abund = sum(1 for g in S9 if S9[g].startswith("abundance"))
 survivors = [g for g in S9 if S9[g].startswith("abundance")]
 assert all(immune[g]["fdr"] > 0.05 for g in survivors)
 footer = (f"Of {len(hits)} nominal pQTL hits, none reaches the abundance-confident (>=0.8) threshold;\n"
-          f"two show intermediate Olink-leaning support (FDR > 0.05); the artifact-immune layer is the eQTL.")
+          f"two show intermediate Olink-leaning support (FDR > 0.05); the aptamer-artifact-free layer is the eQTL.")
 fig.text(0.16, 0.04, footer, fontsize=8, color=INK, va="bottom", linespacing=1.3)
 fig.text(0.16, 0.965, "SERPING1 instrument adjudication: aptamer epitope artifact, not abundance",
          fontsize=10.5, fontweight="bold", color=INK)

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SKILL = Path(r"C:\Users\woodh\.claude\skills\paper-audit")
+SKILL = Path(r"C:\Users\woodh\.agents\sub-modules\global\paper-audit")
 cmds = [(sys.executable, [str(SKILL / "audit_consistency.py"), str(ROOT / "audit_config.json")], ROOT),
         (sys.executable, [str(SKILL / "check_tex.py")], ROOT / "04_Manuscript")]
 bad = 0

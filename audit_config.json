@@ -64,7 +64,7 @@
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/Supplementary_Tables.md"
       ],
-      "Pozarickij A, Wang B, Mohamed A, Lin K": [
+      "Pozarickij A, Wang B, Edris A, Lin K": [
         "04_Manuscript/Submission_EJE.tex"
       ],
       "Shao K, Luo Z, Huang P, Yang S": [
@@ -215,7 +215,28 @@
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/title_page.md",
         "04_Manuscript/cover_letter.md",
-        "04_Manuscript/STROBE_MR_checklist_EN.md"
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "README.md"
+      ],
+      "GCST90255675": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "04_Manuscript/Supplementary_Tables.md",
+        "04_Manuscript/Supplementary_Figures.md",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "GTEx v10": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "04_Manuscript/Supplementary_Tables.md",
+        "04_Manuscript/cover_letter.md"
+      ],
+      "10.3389/falgy.2022.868185": [
+        "04_Manuscript/Submission_EJE.tex"
+      ],
+      "Consent to participate": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/title_page.md"
       ],
       "\\documentclass[12pt,a4paper]{article}": [
         "04_Manuscript/Submission_EJE.tex"

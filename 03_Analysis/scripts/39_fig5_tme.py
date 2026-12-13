@@ -84,7 +84,7 @@ for i, (g_, c, l, pv) in enumerate(zip(genes, cats, lfc, p)):
 ax.axvline(0, color=INK, lw=0.8)
 ax.set_yticks(y); ax.set_yticklabels(genes, fontsize=6.5)
 ax.set_xlabel("log2 fold-change (SERPING1-high vs low)")
-ax.set_title("Immunosuppressive microenvironment", fontsize=8.5)
+ax.set_title("Immune-infiltrated, checkpoint-rich TME", fontsize=8.5)
 ax.set_xlim(-0.8, 3.2)
 ax.grid(axis="x", color=GRID, lw=0.5, zorder=0); ax.set_axisbelow(True)
 handles = [mpatches.Patch(color=CAT[c][1], label=CAT[c][0]) for c in CAT]
@@ -110,7 +110,7 @@ handles = [mpatches.Patch(color=COMP_COLOR[k], label=k) for k in ("Stromal", "My
 ax.legend(handles=handles, frameon=False, loc="upper right", fontsize=6.5, handlelength=1.0)
 panel_label(ax, "b")
 
-fig.suptitle("SERPING1 in the tumor microenvironment", fontsize=10, y=1.02)
+fig.suptitle("SERPING1 in the tumour microenvironment", fontsize=10, y=1.02)
 plt.subplots_adjust(wspace=0.22, top=0.86, bottom=0.13, left=0.07, right=0.97)
 save(fig, "Fig5_SERPING1_tme")
 print("Fig5 两面板 TME 图已出（免疫抑制微环境 + 单细胞定位）")

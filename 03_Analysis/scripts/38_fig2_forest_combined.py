@@ -53,7 +53,7 @@ for r in csv.DictReader(open(os.path.join(_DATA, "serping1_haplotype_audit.tsv")
 assert _ol is not None, "Olink rs10896632 eur_iv not in serping1_haplotype_audit.tsv"
 _ol_bexp = float(re.search(r"b_exp=([-+\d.]+)", _ol["detail"]).group(1))
 _ol_bout = float(re.search(r"b_out=([-+\d.]+)", _ol["detail"]).group(1))
-_ol_p = float(re.search(r"p=([\d.eE+-]+)", _ol["detail"]).group(1))
+_ol_p = float(re.search(r"\bp=([\d.eE+-]+)", _ol["detail"]).group(1))
 _ol_wr = _ol_bout / _ol_bexp
 _ol_se = abs(_ol_wr) / stats.norm.isf(_ol_p / 2)
 olink = (math.exp(_ol_wr), math.exp(_ol_wr - 1.96 * _ol_se), math.exp(_ol_wr + 1.96 * _ol_se))
@@ -147,7 +147,7 @@ def forest(ax, rows, xlim, xticks, xlabel, title, sig=True, null_ref=None, size_
     y = np.arange(len(rows))[::-1]
     for i, row in enumerate(rows):
         label = row[0]; or_ = row[1]; lo = row[2]; hi = row[3]
-        kind = row[4] if len(row) > 4 else "neutral"
+        kind = row[5] if (len(row) > 5 and isinstance(row[5], str)) else (row[4] if (len(row) > 4 and isinstance(row[4], str)) else "neutral")
         color = C.get(kind, INK)
         marker = "D" if kind == "pooled" else "o"
         if size_by_f and len(row) > 5:
@@ -162,6 +162,7 @@ def forest(ax, rows, xlim, xticks, xlabel, title, sig=True, null_ref=None, size_
     if null_ref is not None:
         ax.axvline(null_ref, color=C["risk"], lw=0.9, ls=":", zorder=2)
     ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=7)
+    ax.set_ylim(-0.55, len(rows) - 0.45)
     ax.set_xscale("log"); ax.set_xlim(*xlim)
     ax.set_xticks(xticks); ax.set_xticklabels([str(t) for t in xticks], fontsize=7)
     ax.set_xlabel(xlabel)
@@ -199,7 +200,8 @@ panel_label(axes[2], "c")
 # (d)
 forest(axes[3], rows_d, (0.9, 1.3), [0.9, 1.0, 1.1, 1.2, 1.3],
        "Odds ratio (log scale)", "Directionality & robustness", sig=False)
-axes[3].text(0.97, 0.04, "Steiger r²: protein 0.246 vs CRC 0.0001",
+axes[3].set_ylim(-0.85, len(rows_d) - 0.45)
+axes[3].text(0.97, 0.05, "Reverse MR: β = 0.0195, P = 0.702  |  Steiger r²: protein 0.246 vs CRC 0.0001",
                 transform=axes[3].transAxes, fontsize=6.5, color=INK,
                 ha="right", va="bottom")
 panel_label(axes[3], "d")
