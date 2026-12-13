@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-**"Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and is not interpretable as protein abundance"**
+**"Epitope-binding artifacts in East Asian proteome-wide Mendelian randomization of colorectal cancer: a proteome-wide audit and SERPING1 V480M case study"**
 
 ## Summary
 
@@ -40,6 +40,7 @@ Scripts are numbered in analysis order:
 - `76`–`88` — ancestry-matched East Asian eQTL MR (MAEEA/CBEA), JCTF 2022/2024 colocalization, SMR/HEIDI (`smr_omics_locus_plot_serping1.py`, `smr_omics_plot_serping1.py`, `fig_smr_effect_serping1.py`), contiguous-window empirical nulls, clinical & reviewer-round reanalyses
 - `89` — pure European CRC (`GCST90255675`), exact IVW-deconvolved signed East Asian–only CRC, GTEx v10 multi-tissue eQTL, and V480M structural/VEP annotation (`89_eur_deconvolved_eas_and_gtex.py`)
 - `90` — proteome-wide gene-level mass-spectrometry (Suhre 2025 ST9) epitope audit across all 916 CKB proteins, distinct multi-aptamer sign-discordance check, and per-allele `rs4926` power & 95% equivalence bounds (`90_proteome_epitope_audit_and_power.py`)
+- `91` — vector Main Figure 1 study-design diagram generator (`91_fig1_study_design_eje.py`)
 - `99` — deprecated legacy unified figures (guarded; current generators are the numbered scripts above)
 
 Reproduce any estimate by running the corresponding numbered script against the public datasets listed above (reference Python and R environments are archived in `requirements.txt` and `R_environment.txt`).

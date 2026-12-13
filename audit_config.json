@@ -211,7 +211,7 @@
       "\\renewcommand{\\refname}{References}": [
         "04_Manuscript/Submission_EJE.tex"
       ],
-      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and is not interpretable as protein abundance": [
+      "Epitope-binding artifacts in East Asian proteome-wide Mendelian randomization of colorectal cancer: a proteome-wide audit and SERPING1 V480M case study": [
         "04_Manuscript/Submission_EJE.tex",
         "04_Manuscript/title_page.md",
         "04_Manuscript/cover_letter.md",
@@ -411,6 +411,13 @@
       ],
       "\\fundingInfo": [
         "04_Manuscript/Submission_EJE.tex"
+      ],
+      "Genetically predicted SERPING1 expression and colorectal cancer risk: the SERPING1 cis-pQTL tags the V480M missense variant and is not interpretable as protein abundance": [
+        "04_Manuscript/Submission_EJE.tex",
+        "04_Manuscript/title_page.md",
+        "04_Manuscript/cover_letter.md",
+        "04_Manuscript/STROBE_MR_checklist_EN.md",
+        "README.md"
       ],
       "Genetically predicted SERPING1 expression and colorectal cancer risk in East Asians: cross-layer instrument validation": [
         "04_Manuscript/Submission_EJE.tex",
