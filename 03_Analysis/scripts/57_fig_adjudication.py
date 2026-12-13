@@ -28,7 +28,7 @@ import matplotlib.patches as mpatches
 import openpyxl
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 DATA = "03_Analysis/data/"
 XLSX = "02_Data/external/suhre2025_ms_pqtl/41588_2025_2413_MOESM10_ESM.xlsx"
@@ -213,7 +213,7 @@ ys = [3, 2, 1, 0]
 for y, (lab, d, tag) in zip(ys, rows_a):
     ax_a.plot([d["lo"], d["hi"]], [y, y], color=INK, lw=1.4, zorder=2)
     ax_a.plot(d["OR"], y, "o", color=INK, ms=6, mec="white", mew=0.5, zorder=3)
-    ax_a.text(0.99, y, f"{d['OR']:.3f}\n({d['lo']:.3f}–{d['hi']:.3f})\nP = {d['p']:.2e}",
+    ax_a.text(0.99, y, f"{d['OR']:.3f}\n({d['lo']:.3f}–{d['hi']:.3f})\n{fmt_p(d['p'])}",
               transform=ax_a.get_yaxis_transform(), va="center", ha="right",
               fontsize=8, color=INK)
 ax_a.plot([1, 1], [-0.35, 3.75], color=INK, lw=0.8)  # null line: forest rows only

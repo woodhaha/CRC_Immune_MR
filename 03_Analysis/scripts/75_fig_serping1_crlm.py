@@ -18,7 +18,7 @@ from scipy import stats
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data", "gse159216_serping1.tsv")
 INK = C["ink"]
@@ -67,7 +67,7 @@ def boxplot(ax, groups, labels, colors, ylabel):
 ax = axes[0]
 boxplot(ax, [lms[k] for k in order], order, [C["protect"]] * 5, "SERPING1 (log2, HTA-2.0)")
 ax.set_title("SERPING1 across liver-metastasis subtypes", fontsize=8.5)
-ax.text(0.5, 0.97, f"Kruskal-Wallis P = {p_lms:.2e}", transform=ax.transAxes,
+ax.text(0.5, 0.97, f"Kruskal-Wallis {fmt_p(p_lms)}", transform=ax.transAxes,
         ha="center", va="top", fontsize=8, color=INK)
 ax.set_ylim(6.0, 12.9)
 panel_label(ax, "a")
@@ -77,7 +77,7 @@ ax = axes[1]
 boxplot(ax, [r0, r12], [f"R0\n(n = {len(r0)})", f"R1/R2\n(n = {len(r12)})"],
         [C["protect"], C["neutral"]], "")
 ax.set_title("SERPING1 by resection status", fontsize=8.5)
-ax.text(0.5, 0.97, f"Mann-Whitney P = {p_r:.3f}", transform=ax.transAxes,
+ax.text(0.5, 0.97, f"Mann-Whitney {fmt_p(p_r)}", transform=ax.transAxes,
         ha="center", va="top", fontsize=8, color=INK)
 ax.set_ylim(6.0, 12.9)
 panel_label(ax, "b")

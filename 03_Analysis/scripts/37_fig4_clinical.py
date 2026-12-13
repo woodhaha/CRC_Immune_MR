@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from lifelines import KaplanMeierFitter
 from lifelines.statistics import logrank_test
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 DATA = "03_Analysis/data/"
 RISK, PROTECT = C["risk"], C["protect"]
@@ -41,7 +41,7 @@ def draw_km(ax, t, e, z, xlabel, title, hr, hr_p, panel):
     ax.grid(axis="y", color=C["grid"], lw=0.5, zorder=0)
     ax.set_axisbelow(True)
     ax.set_title(title, fontsize=8.5)
-    ax.text(0.03, 0.06, "log-rank P = %.3f\nCox HR = %.3f/SD (P = %.3f)" % (pv, hr, hr_p),
+    ax.text(0.03, 0.06, f"log-rank {fmt_p(pv)}\nCox HR = {hr:.3f}/SD ({fmt_p(hr_p)})",
             transform=ax.transAxes, va="bottom", fontsize=7, color=C["ink"],
             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=C["grid"], alpha=0.9))
     ax.legend(frameon=False, loc="upper right", fontsize=7, handlelength=1.2)
@@ -144,17 +144,17 @@ draw_km(ax, t2, ev2, z2, "Disease-free survival (months)", "GSE14333 (n = %d, %d
 
 ax = fig.add_subplot(gs[1, 0:2])
 draw_box(ax, [tumor, normal], [f"Tumor\n(n = {len(tumor)})", f"Normal\n(n = {len(normal)})"],
-         "SERPING1 (FPKM, log)", "TCGA COAD tumour vs normal", f"log2FC = {lfc:.2f}\nP = {p_tn:.1e}",
+         "SERPING1 (FPKM, log)", "TCGA COAD tumour vs normal", f"log2FC = {lfc:.2f}\n{fmt_p(p_tn)}",
          "c", [RISK, PROTECT], log_scale=True)
 
 ax = fig.add_subplot(gs[1, 2:4])
 draw_box(ax, [ms, mh], [f"MSS\n(n = {len(ms)})", f"MSI-H\n(n = {len(mh)})"],
-         "SERPING1 (z-score)", "TCGA MSI status", f"MSI-H {np.median(mh):.2f} vs MSS {np.median(ms):.2f}\nP = {p_tcga:.1e}",
+         "SERPING1 (z-score)", "TCGA MSI status", f"MSI-H {np.median(mh):.2f} vs MSS {np.median(ms):.2f}\n{fmt_p(p_tcga)}",
          "d", [PROTECT, RISK])
 
 ax = fig.add_subplot(gs[1, 4:6])
 draw_box(ax, [pmmr, dmmr], [f"pMMR\n(n = {len(pmmr)})", f"dMMR\n(n = {len(dmmr)})"],
-         "SERPING1 (expression)", "GSE39582 MMR status", f"dMMR {np.median(dmmr):.2f} vs pMMR {np.median(pmmr):.2f}\nP = {p_gse:.1e}",
+         "SERPING1 (expression)", "GSE39582 MMR status", f"dMMR {np.median(dmmr):.2f} vs pMMR {np.median(pmmr):.2f}\n{fmt_p(p_gse)}",
          "e", [PROTECT, RISK])
 
 fig.suptitle("SERPING1 expression, survival, and MSI status in colorectal cancer", fontsize=10, y=0.98)

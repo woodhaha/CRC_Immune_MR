@@ -19,7 +19,7 @@ from scipy import stats
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 DATA = "03_Analysis/data/"
 INK, GRID = C["ink"], C["grid"]
@@ -113,7 +113,7 @@ xs = np.array([a for a, _ in pairs]); ys = np.array([b for _, b in pairs])
 slope, intercept = np.polyfit(xs, ys, 1)
 xline = np.linspace(xs.min(), xs.max(), 50)
 ax.plot(xline, slope * xline + intercept, color=INK, lw=1.0, zorder=2)
-ax.text(0.03, 0.97, f"Pearson r = {r:.3f}\nP = {p:.1e}  (n = {n})",
+ax.text(0.03, 0.97, f"Pearson r = {r:.3f}\n{fmt_p(p)}  (n = {n})",
         transform=ax.transAxes, va="top", fontsize=7.2, color=INK, fontweight="bold")
 ax.set_xlabel("SERPING1 mRNA (log2, RNA-seq)", fontsize=8)
 ax.set_ylabel("SERPING1 protein (log2, mass-spec)", fontsize=8)
@@ -146,7 +146,7 @@ def box_panel(ax, hi, lo, ylabel, title, tv_, pv_):
     ax.grid(axis="y", color=GRID, lw=0.5, zorder=0)
     ax.set_axisbelow(True)
     star = "*" if pv_ < 0.05 else "n.s."
-    ax.text(0.5, 0.97, f"Welch t = {tv_:.2f}\nP = {pv_:.3f} {star}",
+    ax.text(0.5, 0.97, f"Welch t = {tv_:.2f}\n{fmt_p(pv_)} {star}",
             transform=ax.transAxes, ha="center", va="top", fontsize=7.2,
             color=INK, fontweight="bold")
     print(f"panel '{title}': MSI-H n={len(hi)} mean={st.mean(hi):.3f} | "

@@ -25,7 +25,7 @@ from matplotlib.ticker import NullFormatter
 from scipy import stats as sstats
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "03_Analysis", "data")
@@ -111,10 +111,10 @@ cohorts = [
     ("GSE143985 (Japan)", "DFS", "EAS",
      load("gse143985_serping1.tsv", "dfs_time", "dfs_event",
           filt=lambda r: re.match(r"^ColonCancer \d+$", r.get("title") or "")),
-     tex_near("GSE143985 HR", r"GSE143985 HR ([\d.]+), \$P = ([\d.]+)\$")),
+     tex_near("GSE143985 (n = 85", r"HR ([\d.]+), ([\d.]+)--([\d.]+), \$P = ([\d.]+)\$")),
     ("GSE192667 (Japan)", "OS", "EAS",
      load("gse192667_serping1.tsv", "os", "event"),
-     tex_near("GSE192667 HR", r"GSE192667 HR ([\d.]+), \$P = ([\d.]+)\$")),
+     tex_near("GSE192667 (n = 89", r"HR ([\d.]+), ([\d.]+)--([\d.]+), \$P = ([\d.]+)\$")),
     # cBioPortal SERPING1_z is PanCancer-referenced (mean 0.025, sd 1.026 here);
     # "per SD" requires the within-cohort SD -> re-z reproduces tex HR 1.153 exactly
     ("TCGA COAD/READ", "OS", "EUR",
@@ -163,7 +163,7 @@ for name, ep, grp, rows, ms in cohorts:
     star = "***" if pv < 1e-3 else "**" if pv < 0.01 else "*" if pv < 0.05 else ""
     dag = "†" if ci_recomp else ""
     rows_a.append((f"{name}\n{ep} · n={f['n']}, {f['ev']} events",
-                   hr, lo, hi, key, f"{hr:.3f} ({lo:.3f}–{hi:.3f}){dag}{star}\nP={pstr}"))
+                   hr, lo, hi, key, f"{hr:.3f} ({lo:.3f}–{hi:.3f}){dag}{star}\n{fmt_p(pv)}"))
 print("[a] row colors:", [(r[0].split(" · ")[0], r[4]) for r in rows_a])
 
 # ---- MSI / MMR contrasts -----------------------------------------------------
@@ -184,6 +184,8 @@ def pick_p(ptex, p_recomp, label):
     only if it equals the recomputation rounded at the tex's displayed
     precision; otherwise draw the recomputed P (47_ tie-corrected asymptotic
     MWU, no continuity correction). Prints which source was drawn."""
+    if ptex is None:
+        return fmt_p(p_recomp)
     mant, _, exp = ptex.partition("e")
     dec = len(mant.split(".")[1]) if "." in mant else 0
     tol = 0.5 * 10 ** (-dec + (int(exp) if exp else 0))
@@ -191,10 +193,10 @@ def pick_p(ptex, p_recomp, label):
     if delta <= tol:
         print(f"[b] {label}: P drawn = tex {ptex} (recomputed {p_recomp:.4g}, "
               f"delta {delta:.2g} <= tol {tol:.1g})")
-        return ptex
+        return fmt_p(float(ptex))
     print(f"[b] {label}: P drawn = recomputed {p_recomp:.3g} (tex {ptex} REJECTED, "
           f"delta {delta:.2g} > tol {tol:.1g}) -- manuscript text needs sync")
-    return f"{p_recomp:.3g}"
+    return fmt_p(p_recomp)
 
 
 print("=" * 78)
@@ -214,7 +216,8 @@ for r in csv.DictReader(open(os.path.join(DATA, "gse143985_serping1.tsv"), encod
     elif re.search(r"MSS|MSI[_ -]?L", ms):
         gL.append(x)
 p0, p1 = mwu(gH, gL)
-ptex = tex_near("GSE143985 HR", r"MSI-H \$P = ([\d.]+)\$")[0]
+ptex = tex_near("GSE143985 (HR", r"MSI-H \$P = ([\d.]+)\$")
+ptex = ptex[0] if ptex else None
 print(f"GSE143985 MSI-H n={len(gH)} median={med(gH):.3f} vs MSS n={len(gL)} median={med(gL):.3f} | "
       f"MWU P(no continuity, =47)={p0:.4g} P(continuity)={p1:.4g} | tex P={ptex}")
 msi_panels.append(("GSE143985 (EAS)", "MSI-H", "MSS", gH, gL, "SERPING1 (Affy intensity)",
@@ -344,7 +347,7 @@ for k, (title, labH, labL, gH, gL, ylab, ptex) in enumerate(msi_panels):
     ax.set_xticklabels([f"{labH}\nn={len(gH)}", f"{labL}\nn={len(gL)}"], fontsize=8)
     ax.set_ylabel(ylab, fontsize=8)
     ax.set_title(title, fontsize=8.5)
-    ax.text(0.5, 0.97, f"P={ptex}", transform=ax.transAxes, ha="center", va="top",
+    ax.text(0.5, 0.97, f"{ptex}", transform=ax.transAxes, ha="center", va="top",
             fontsize=8, color=INK)
     ax.tick_params(axis="both", labelsize=8)
     ax.grid(axis="y", color=GRID, lw=0.5, zorder=0)
@@ -368,7 +371,7 @@ ax_c.set_xticks([1, 2])
 ax_c.set_xticklabels([f"Distant\nn={len(xd)}", f"None\nn={len(xn)}"], fontsize=8)
 ax_c.set_ylabel(f"SERPING1 (log2, mean of {len(summ['probes'][0].split(','))} probes)", fontsize=8)
 ax_c.set_title("GSE71222 (Japan) — metastasis endpoint", fontsize=8.5)
-ax_c.text(0.5, 0.97, f"Welch P={p_welch_tex} · MWU P={p_mwu_tex} · d={d_tex}",
+ax_c.text(0.5, 0.97, f"Welch {fmt_p(float(p_welch_tex))} · MWU {fmt_p(float(p_mwu_tex))} · d = {d_tex}",
           transform=ax_c.transAxes, ha="center", va="top", fontsize=8, color=INK)
 ax_c.text(0.5, 0.03, "No survival data: cannot replicate the survival claim",
           transform=ax_c.transAxes, ha="center", va="bottom", fontsize=8,

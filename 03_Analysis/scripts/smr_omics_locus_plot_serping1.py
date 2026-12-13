@@ -186,7 +186,7 @@ def main():
     # a: GWAS
     ax1.scatter(gx, gy, s=4, c=GWAS_GREY, linewidths=0, zorder=2)
     ax1.axhline(-np.log10(5e-8), ls="--", c="#555555", lw=1.1, zorder=1)
-    ax1.text(HI, -np.log10(5e-8), r"$5\times10^{-8}$", va="bottom", ha="right",
+    ax1.text(HI, -np.log10(5e-8), r"$5\times10^{-8}$", va="top", ha="right",
              fontsize=6.5, color="#555555")
     ax1.axvline(pqtl_lead[0], ls="--", c=VERMILION, lw=1.4, zorder=1)
     ax1.axvline(eqtl_lead[0], ls="--", c=BLUE, lw=1.4, zorder=1)
@@ -194,7 +194,7 @@ def main():
     ax1.legend(handles=[
         Line2D([], [], ls="--", c=VERMILION, lw=1.4, label="pQTL lead (V480M block)"),
         Line2D([], [], ls="--", c=BLUE, lw=1.4, label="top cis-eQTL (rs11607122)"),
-    ], loc="upper right", frameon=False, fontsize=7)
+    ], loc="upper right", bbox_to_anchor=(1.0, 0.90), frameon=False, fontsize=7)
     ps.panel_label(ax1, "a")
     ax1.tick_params(labelbottom=False)
 

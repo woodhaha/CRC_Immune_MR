@@ -4,6 +4,7 @@ Single source of truth for palette, typography, panel labels, and export.
 Nature/Int-J-Cancer conventions: muted colorblind-safe palette, Arial,
 bold lowercase panel labels, only left+bottom spines, 300 dpi + vector PDF.
 """
+import math
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,10 +13,18 @@ from matplotlib import font_manager
 # ---- typography ------------------------------------------------------------
 def _setup_fonts():
     # Prefer Arial / Helvetica (vector-safe, journal default); fall back gracefully.
+    _fam = "DejaVu Sans"
     for fam in ("Arial", "Helvetica", "DejaVu Sans"):
         if any(fam.lower() in f.name.lower() for f in font_manager.fontManager.ttflist):
+            _fam = fam
             plt.rcParams["font.family"] = fam
             break
+    # mathtext must share the family so $...$ superscripts (10⁻⁴) render without
+    # Unicode-glyph boxes and without a mid-annotation font switch.
+    plt.rcParams["mathtext.fontset"] = "custom"
+    plt.rcParams["mathtext.rm"] = _fam
+    plt.rcParams["mathtext.it"] = _fam + ":italic"
+    plt.rcParams["mathtext.bf"] = _fam
     plt.rcParams["font.size"] = 8
     plt.rcParams["axes.titlesize"] = 9
     plt.rcParams["axes.labelsize"] = 9
@@ -65,6 +74,16 @@ def despine(ax, left=True, bottom=True):
         ax.spines["left"].set_visible(False)
     if not bottom:
         ax.spines["bottom"].set_visible(False)
+
+def fmt_p(p):
+    """Journal-style P value: 'P = 0.019' for P >= 0.01, else
+    'P = 1.58 × 10⁻⁴' (mathtext superscript — no Unicode glyph dependency)."""
+    if p >= 0.01:
+        return f"$P = {p:.3f}$"
+    e = int(math.floor(math.log10(p)))
+    m = p / 10.0 ** e
+    return f"$P = {m:.3g} \\times 10^{{{e}}}$"
+
 
 def save(fig, name, dpi=300, target_width_mm=174.0):
     """Export both vector PDF and 300-dpi PNG into figures/.

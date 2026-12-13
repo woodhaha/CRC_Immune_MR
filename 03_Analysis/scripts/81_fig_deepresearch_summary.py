@@ -48,9 +48,17 @@ def load_forest():
         return float(r["OR"]), float(r["lo"]), float(r["hi"])
     maeea = wald_row("MAEEA")
     cbea = wald_row("CBEA")
-    # trans-ancestry meta (serping1_transancestry_sensitivity.tsv, first row = rs34052104)
-    meta = next(csv.DictReader(open(DATA / "serping1_transancestry_sensitivity.tsv", encoding="utf-8"), delimiter="\t"))
-    meta = (float(meta["wald_or"]), float(meta["wald_lo"]), float(meta["wald_hi"]))
+    # trans-ancestry meta (serping1_transancestry_sensitivity.tsv, 4-IV IVW matching 49_ / manuscript)
+    ta_rows = list(csv.DictReader(open(DATA / "serping1_transancestry_sensitivity.tsv", encoding="utf-8"), delimiter="\t"))
+    ta_w = []
+    for r in ta_rows:
+        wr = float(r["beta_meta"]) / float(r["beta_exp"])
+        se_wr = float(r["se_meta"]) / abs(float(r["beta_exp"]))
+        ta_w.append((wr, 1.0 / se_wr ** 2))
+    W_ta = sum(w for _, w in ta_w)
+    b_ta = sum(wr * w for wr, w in ta_w) / W_ta
+    se_ta = math.sqrt(1.0 / W_ta)
+    meta = _wald_ci(b_ta, se_ta)
 
     rows = [
         ("pQTL (CKB, EAS)",        *pqtl, C["pqtl"], "protein"),
@@ -60,7 +68,7 @@ def load_forest():
         ("Trans-ancestry meta",    *meta,  C["meta"], "expression"),
     ]
     for (or_, ref) in [(pqtl[0], 1.101), (eur[0], 1.430), (maeea[0], 1.265), (cbea[0], 1.216), (meta[0], 1.016)]:
-        assert abs(or_ - ref) < 0.005, f"forest OR drift: {or_} vs manuscript {ref}"
+        assert abs(or_ - ref) < 0.001, f"forest OR drift: {or_} vs manuscript {ref}"
     print("forest loaded from disk (5 rows, asserted)")
     return rows
 

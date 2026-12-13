@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter
 
 sys.path.insert(0, os.path.dirname(__file__))
-from plot_style import C, panel_label, save
+from plot_style import C, panel_label, save, fmt_p
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "03_Analysis", "data")
@@ -146,15 +146,15 @@ rows_a = [
     ("BBJ only — East Asian\n(lead IV)", bbj_or, bbj_lo, bbj_hi, bbj_p,
      "risk" if bbj_p < 0.05 else "neutral",
      f"{bbj_or:.3f} ({bbj_lo:.3f}–{bbj_hi:.3f}){stars(bbj_p)}\n"
-     f"P={bbj_p:.2e} · {bbj_cases:,} cases · 0% European"),
+     f"{fmt_p(bbj_p)} · {bbj_cases:,} cases · 0% European"),
     ("BBJ + UKB + FinnGen\nmeta (lead IV)", meta_or, meta_lo, meta_hi, meta_p,
      "risk" if meta_p < 0.05 else "neutral",
      f"{meta_or:.3f} ({meta_lo:.3f}–{meta_hi:.3f}){stars(meta_p)}\n"
-     f"P={meta_p:.2e} · {meta_cases:,} cases · mixed"),
+     f"{fmt_p(meta_p)} · {meta_cases:,} cases · mixed"),
     (f"Trans-ancestry meta\n31 GWAS (IVW, {len(ivs)} IVs)", ta_or, ta_lo, ta_hi, ta_p,
      "risk" if ta_p < 0.05 else "neutral",
      f"{ta_or:.3f} ({ta_lo:.3f}–{ta_hi:.3f}){stars(ta_p)}\n"
-     f"P={ta_p:.2f} · {ta_n:,} people · {eur_pct:.0f}% European"),
+     f"{fmt_p(ta_p)} · {ta_n:,} people · {eur_pct:.0f}% European"),
 ]
 print("[a] row colors:", [(r[0].split(' (')[0], r[5]) for r in rows_a])
 forest(ax_a, rows_a, (0.88, 1.55), [0.9, 1.0, 1.1, 1.2, 1.4],
@@ -198,7 +198,7 @@ ax_b.set_xticklabels(["0.75", "0.85", "1.0", "1.15", "1.3"], fontsize=8)
 ax_b.xaxis.set_minor_formatter(NullFormatter())
 ax_b.set_ylim(-0.6, len(cands) - 0.4)
 ax_b.set_xlabel("Wald OR per instrument (log scale)")
-ax_b.set_title(f"Instrument coverage: {n_bbj_match}/{n_cand} in BBJ, {len(ta)}/{n_cand} in trans-ancestry meta",
+ax_b.set_title(f"Instrument coverage (GRCh38): {n_bbj_match}/{n_cand} in BBJ, {len(ta)}/{n_cand} in trans-ancestry meta",
                fontsize=8.5)
 ax_b.tick_params(axis="y", length=0)
 ax_b.grid(axis="x", color=GRID, lw=0.5, zorder=0)
@@ -229,9 +229,9 @@ for j, row in enumerate(tab):
     if j == 0:
         ax_c.plot([0, 0.98], [yy - 0.09, yy - 0.09], color=GRID, lw=0.8, transform=ax_c.transAxes)
 ax_c.text(0.0, 0.06,
-          f"Exposure: CKB plasma pQTL, n={ckb_n:,} (East Asian). No adequately powered\n"
-          "East Asian-only CRC GWAS is publicly available, so population specificity\n"
-          "is inferred indirectly from this attenuation, not tested directly.",
+          f"Exposure: CKB plasma pQTL, n={ckb_n:,} (East Asian). The larger East Asian-only\n"
+          "CRC GWAS (GCST009869; 23,572 cases) deposits P-values only (no signed\n"
+          "effect size) and shows no locus signal (Fig. 4); gradient is indirect.",
           fontsize=8, color=INK, va="center", ha="left", style="italic",
           transform=ax_c.transAxes, linespacing=1.5)
 
