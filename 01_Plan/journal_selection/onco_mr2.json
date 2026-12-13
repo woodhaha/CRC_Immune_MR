@@ -1,0 +1,1 @@
+{"version":"6.9","hitCount":0,"request":{"queryString":"JOURNAL:\"Oncoimmunology\" AND (\"two-sample randomization\" OR \"instrumental variable\" OR \"causal effect of plasma proteins\")","resultType":"lite","cursorMark":"*","pageSize":25,"sort":"P_PDATE_D desc","synonym":false},"resultList":{"result":[]}}
