@@ -33,7 +33,7 @@ from plot_style import C, panel_label, save, fmt_p
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "03_Analysis", "data")
 LOGS = os.path.join(ROOT, "03_Analysis", "logs")
-TEX = os.path.join(ROOT, "04_Manuscript", "Submission_EJE.tex")
+TEX = os.path.join(ROOT, "04_Manuscript", "Submission_JPR.tex")
 if not os.path.exists(TEX):  # 2026-12-11 audit: 稿件已改名 EJE，自动探测双文件名（同 check_tex 修复）
     TEX = os.path.join(ROOT, "04_Manuscript", "Submission_IJC.tex")
 INK, GRID, NULL = C["ink"], "#ECECEC", "#B0B0B0"

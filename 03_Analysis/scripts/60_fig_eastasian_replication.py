@@ -7,7 +7,7 @@ European contrast cohorts; (b) MSI/MMR expression contrasts (EAS vs EUR);
 Statistics reuse 47_eastasian_recheck.py's Breslow Cox solver (importing it also
 re-runs and prints its archived recheck). Loaders keep t == 0 rows (zero-time
 deaths ARE events: TCGA has 4, GSE39582 has 4; a t>0 filter silently drops them).
-Manuscript values are parsed from Submission_EJE.tex at runtime (IJC fallback); where they
+Manuscript values are parsed from Submission_JPR.tex at runtime (IJC fallback); where they
 differ from the recomputation only in the 3rd decimal the manuscript value is
 plotted (tie-handling/rounding), and both are printed.
 Usage: python -I 03_Analysis/scripts/60_fig_eastasian_replication.py  (from root)
@@ -29,7 +29,7 @@ from plot_style import C, panel_label, save, fmt_p
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "03_Analysis", "data")
-TEX = os.path.join(ROOT, "04_Manuscript", "Submission_EJE.tex")
+TEX = os.path.join(ROOT, "04_Manuscript", "Submission_JPR.tex")
 if not os.path.exists(TEX):  # 59_/check_tex 同类 bug：文件名随目标刊改名
     TEX = os.path.join(ROOT, "04_Manuscript", "Submission_IJC.tex")
 INK, GRID, NULL = C["ink"], "#ECECEC", "#B0B0B0"
