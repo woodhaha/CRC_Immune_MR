@@ -23,7 +23,7 @@ import statistics
 import zipfile
 from pathlib import Path
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 LU = ROOT / "02_Data/GWAS/GCST009869/31826910-GCST009869-EFO_0005842.h.tsv.gz"
 BBJ_ZIP = ROOT / "02_Data/GWAS/hum0197.v3.BBJ.CC.v1.zip"
 BBJ_INNER = "hum0197.v3.BBJ.CC.v1/GWASsummary_CRC_Japanese_SakaueKanai2020.auto.txt.gz"

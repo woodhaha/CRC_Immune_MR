@@ -100,7 +100,7 @@ print(f"Q3 mRNA MSI-H n={len(rh)} mean={st.mean(rh):.3f} | MSS n={len(rl)} "
       f"| exact reference t={t_ref_r:.3f} P={p_ref_r:.3g} (NOT plotted)")
 
 # ================================================================ figure
-fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.3))
+fig, axes = plt.subplots(1, 3, figsize=(8.8, 3.65))
 rng = np.random.default_rng(7)
 
 # ---- (a) scatter --------------------------------------------------------------
@@ -108,59 +108,68 @@ ax = axes[0]
 for s in matched:
     col = C["risk"] if clin.get(s) == "MSI-H" else (
         C["protect"] if clin.get(s) == "MSS" else C["neutral"])
-    ax.plot(mrna[s], prot[s], "o", ms=3.6, color=col, alpha=0.75, mec="none", zorder=3)
+    ax.plot(mrna[s], prot[s], "o", ms=3.8, color=col, alpha=0.78, mec="white", mew=0.3, zorder=3)
 xs = np.array([a for a, _ in pairs]); ys = np.array([b for _, b in pairs])
 slope, intercept = np.polyfit(xs, ys, 1)
 xline = np.linspace(xs.min(), xs.max(), 50)
-ax.plot(xline, slope * xline + intercept, color=INK, lw=1.0, zorder=2)
-ax.text(0.03, 0.97, f"Pearson r = {r:.3f}\n{fmt_p(p)}  (n = {n})",
-        transform=ax.transAxes, va="top", fontsize=7.2, color=INK, fontweight="bold")
-ax.set_xlabel("SERPING1 mRNA (log2, RNA-seq)", fontsize=8)
-ax.set_ylabel("SERPING1 protein (log2, mass-spec)", fontsize=8)
-ax.set_title("Tumor protein–mRNA concordance", fontsize=8.5)
+ax.plot(xline, slope * xline + intercept, color=INK, lw=1.15, zorder=2)
+yspan = ys.max() - ys.min()
+ax.set_ylim(ys.min() - 0.14 * yspan, ys.max() + 0.18 * yspan)
+ax.text(0.035, 0.96, f"Pearson r = {r:.3f}\n{fmt_p(p)}  (n = {n})",
+        transform=ax.transAxes, va="top", fontsize=7.0, color=INK, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#E2E5EA", alpha=0.94))
+ax.set_xlabel("SERPING1 mRNA (log2, RNA-seq)", fontsize=8.0)
+ax.set_ylabel("SERPING1 protein (log2, mass-spec)", fontsize=8.0)
+ax.set_title("Tumour protein–mRNA concordance", fontsize=8.4, pad=9)
 ax.grid(color=GRID, lw=0.5, zorder=0)
 ax.set_axisbelow(True)
 ax.legend(handles=[
-    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["risk"], ms=5, label="MSI-H"),
-    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["protect"], ms=5, label="MSS"),
-    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["neutral"], ms=5, label="MSI unknown"),
-], frameon=False, loc="lower right", fontsize=6.5, handlelength=1.0)
-panel_label(ax, "a")
+    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["risk"], ms=5.2, label="MSI-H"),
+    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["protect"], ms=5.2, label="MSS"),
+    plt.Line2D([], [], marker="o", color="w", markerfacecolor=C["neutral"], ms=5.2, label="MSI unknown"),
+], frameon=True, facecolor="white", edgecolor="#E2E5EA", framealpha=0.94,
+    loc="lower right", fontsize=6.6, handlelength=1.0, borderpad=0.35)
+panel_label(ax, "a", x=-0.22, y=1.16)
 print(f"\npanel (a): r={r:.4f} P={p:.3g} n={n} slope={slope:.3f} intercept={intercept:.3f}")
 
 # ---- (b)/(c) boxplots ----------------------------------------------------------
 def box_panel(ax, hi, lo, ylabel, title, tv_, pv_):
-    bp = ax.boxplot([hi, lo], widths=0.5, patch_artist=True, showfliers=False,
-                    medianprops=dict(color=INK, lw=1.2),
+    bp = ax.boxplot([hi, lo], widths=0.48, patch_artist=True, showfliers=False,
+                    medianprops=dict(color=INK, lw=1.25),
                     whiskerprops=dict(color=INK, lw=0.8),
                     capprops=dict(color=INK, lw=0.8))
     for patch, col in zip(bp["boxes"], (C["risk"], C["protect"])):
-        patch.set_facecolor(col); patch.set_alpha(0.35); patch.set_edgecolor(col)
+        patch.set_facecolor(col); patch.set_alpha(0.38); patch.set_edgecolor(col)
     for i, (vals, col) in enumerate(zip((hi, lo), (C["risk"], C["protect"])), start=1):
-        ax.plot(i + rng.uniform(-0.13, 0.13, len(vals)), vals, "o", ms=2.8,
-                color=col, alpha=0.8, mec="none", zorder=3)
+        ax.plot(i + rng.uniform(-0.12, 0.12, len(vals)), vals, "o", ms=3.0,
+                color=col, alpha=0.82, mec="white", mew=0.25, zorder=3)
+    lo_v = min(min(hi), min(lo))
+    hi_v = max(max(hi), max(lo))
+    sp = hi_v - lo_v
+    ax.set_ylim(lo_v - 0.08 * sp, hi_v + 0.34 * sp)
     ax.set_xticks([1, 2])
-    ax.set_xticklabels([f"MSI-H\n(n={len(hi)})", f"MSS\n(n={len(lo)})"], fontsize=7.5)
-    ax.set_ylabel(ylabel, fontsize=8)
-    ax.set_title(title, fontsize=8.5)
+    ax.set_xticklabels([f"MSI-H\n(n = {len(hi)})", f"MSS\n(n = {len(lo)})"], fontsize=7.6)
+    ax.set_ylabel(ylabel, fontsize=8.0)
+    ax.set_title(title, fontsize=8.4, pad=9)
     ax.grid(axis="y", color=GRID, lw=0.5, zorder=0)
     ax.set_axisbelow(True)
     star = "*" if pv_ < 0.05 else "n.s."
-    ax.text(0.5, 0.97, f"Welch t = {tv_:.2f}\n{fmt_p(pv_)} {star}",
-            transform=ax.transAxes, ha="center", va="top", fontsize=7.2,
-            color=INK, fontweight="bold")
+    ax.text(0.5, 0.96, f"Welch t = {tv_:.2f}\n{fmt_p(pv_)} {star}",
+            transform=ax.transAxes, ha="center", va="top", fontsize=7.1,
+            color=INK, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#E2E5EA", alpha=0.94))
     print(f"panel '{title}': MSI-H n={len(hi)} mean={st.mean(hi):.3f} | "
           f"MSS n={len(lo)} mean={st.mean(lo):.3f} | t={tv_:.3f} P={pv_:.4f} {star}")
 
 
 box_panel(axes[1], xh, xl, "SERPING1 protein (log2, mass-spec)",
           "MSI-H vs MSS — protein", tv, pv)
-panel_label(axes[1], "b")
+panel_label(axes[1], "b", x=-0.22, y=1.16)
 box_panel(axes[2], rh, rl, "SERPING1 mRNA (log2, RNA-seq)",
           "MSI-H vs MSS — mRNA", tv_r, pv_r)
-panel_label(axes[2], "c")
+panel_label(axes[2], "c", x=-0.22, y=1.16)
 
-fig.suptitle("CPTAC-2 COAD tumor proteogenomics (Vasaikar 2019; mass-spec proteomics)",
-             fontsize=10, y=1.02)
-plt.subplots_adjust(left=0.07, right=0.985, bottom=0.16, top=0.84, wspace=0.34)
-save(fig, "Fig10_cptac_proteogenomics")
+fig.suptitle("CPTAC-2 COAD tumour proteogenomics (Vasaikar 2019; mass-spec proteomics)",
+             fontsize=10.0, fontweight="bold", y=0.985)
+plt.subplots_adjust(left=0.075, right=0.985, bottom=0.16, top=0.81, wspace=0.40)
+save(fig, "Fig10_cptac_proteogenomics", target_width_mm=180.0)

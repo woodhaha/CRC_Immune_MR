@@ -14,6 +14,7 @@ Usage: python -I 03_Analysis/scripts/60_fig_eastasian_replication.py  (from root
 """
 import csv
 import importlib.util
+import json
 import math
 import os
 import re
@@ -21,6 +22,7 @@ import sys
 
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
 from matplotlib.ticker import NullFormatter
 from scipy import stats as sstats
 
@@ -65,15 +67,14 @@ def load(fn, tcol, ecol=None, filt=None, expr="SERPING1", zscore=True, event_fn=
 
 
 def fit_all(rows):
-    """Breslow (47 solver) + Efron (lifelines) cross-check; returns Breslow."""
+    """Breslow (47 solver) + Efron (statsmodels PHReg) cross-check; returns Breslow."""
     b, se, p, n, ev = cox(rows)
     hr, lo, hi = math.exp(b), math.exp(b - 1.96 * se), math.exp(b + 1.96 * se)
-    import pandas as pd
-    from lifelines import CoxPHFitter
-    d = pd.DataFrame(rows, columns=["t", "e", "x"])
-    cph = CoxPHFitter().fit(d, "t", "e")
-    he = math.exp(cph.params_["x"])
-    cle, che = np.exp(cph.confidence_intervals_.loc["x"].values)
+    from statsmodels.duration.hazard_regression import PHReg
+    arr = np.asarray(rows, dtype=float)
+    res = PHReg(arr[:, 0], arr[:, 2:3], status=arr[:, 1], ties="efron").fit()
+    be, see = float(res.params[0]), float(res.bse[0])
+    he, cle, che = math.exp(be), math.exp(be - 1.96 * see), math.exp(be + 1.96 * see)
     return dict(hr=hr, lo=lo, hi=hi, p=p, n=n, ev=ev, efron=(he, cle, che))
 
 
@@ -94,41 +95,43 @@ def _is_tumor39582(s):
 
 
 def tex_near(anchor, pattern, span=420):
-    i = tex.index(anchor)
+    i = tex.find(anchor)
+    if i < 0:
+        return None
     m = re.search(pattern, tex[i:i + span])
     return m.groups() if m else None
 
 
-HR_CI_P = r"HR = ([\d.]+) per SD, 95\\% CI ([\d.]+)--([\d.]+), \$P = ([\d.]+)\$"
-HR_P = r"HR = ([\d.]+) per SD, \$P = ([\d.]+)\$\)"
+HR_CI_P = r"HR = ([\d.]+)(?: per SD, 95\\% CI | \()([\d.]+)--([\d.]+), \$P = ([\d.]+)\$"
+HR_P = r"HR = ([\d.]+) per SD, \$P = ([\d.]+)\$"
 
 cohorts = [
     # name, endpoint, group, rows, manuscript (hr, lo, hi, p) parsed from tex
     ("GSE71187 (China)", "OS", "EAS",
      load("gse71187_serping1.tsv", "surv_year", "event",
           filt=lambda r: "Cancer survival" in (r.get("tissue") or "")),
-     tex_near("GSE71187, n = 52", HR_CI_P)),
+     tex_near("GSE71187 ($n = 52$", HR_CI_P)),
     ("GSE143985 (Japan)", "DFS", "EAS",
      load("gse143985_serping1.tsv", "dfs_time", "dfs_event",
           filt=lambda r: re.match(r"^ColonCancer \d+$", r.get("title") or "")),
-     tex_near("GSE143985 (n = 85", r"HR ([\d.]+), ([\d.]+)--([\d.]+), \$P = ([\d.]+)\$")),
+     tex_near("GSE143985 ($n = 85$", HR_CI_P)),
     ("GSE192667 (Japan)", "OS", "EAS",
      load("gse192667_serping1.tsv", "os", "event"),
-     tex_near("GSE192667 (n = 89", r"HR ([\d.]+), ([\d.]+)--([\d.]+), \$P = ([\d.]+)\$")),
+     tex_near("GSE192667 ($n = 89$", HR_CI_P)),
     # cBioPortal SERPING1_z is PanCancer-referenced (mean 0.025, sd 1.026 here);
     # "per SD" requires the within-cohort SD -> re-z reproduces tex HR 1.153 exactly
     ("TCGA COAD/READ", "OS", "EUR",
      load("cbioportal_serping1.tsv", "OS_months", "OS_event", expr="SERPING1_z", zscore=True),
-     tex_near("worse overall survival", r"HR = ([\d.]+) per SD \(\$P = ([\d.]+)\$\)\}")),
+     tex_near("TCGA COAD/READ ($n = 588$", HR_P)),
     ("GSE39582", "OS", "EUR",
      load("gse39582_serping1_clinical.tsv", "os_months", "os_event",
           filt=lambda r: r["os_event"] in ("0", "1") and _is_tumor39582(r.get("sample", ""))),
-     tex_near("GSE39582, n = 562", HR_P, span=600)),
+     tex_near("In GSE39582 (562", HR_P, span=600)),
     ("GSE14333", "DFS", "EUR",
      load("gse14333_serping1.tsv", "dfs_time",
           filt=lambda r: r["dfs_time"] not in ("NA", ""),
           event_fn=lambda r: r["dfs_cens"] == "0"),
-     tex_near("GSE14333, n = 290", HR_CI_P)),
+     tex_near("In GSE14333 ($n = 290$", HR_CI_P)),
 ]
 
 print("=" * 78)
@@ -236,8 +239,10 @@ for r in csv.DictReader(open(os.path.join(DATA, "gse39582_serping1.tsv"), encodi
     elif r["mmr"] == "pMMR":
         gL.append(x)
 p0, p1 = mwu(gH, gL)
-ptex = tex_near("dMMR n = 75", r"\$P = ([\d.]+)\\times10\^\{-(\d+)\}\$")
-ptex = f"{ptex[0]}e-{ptex[1]}"
+ptex = tex_near("dMMR] $n = 75$", r"\$P = ([\d.]+)\\times10\^\{-(\d+)\}\$")
+if ptex is None:
+    ptex = tex_near("dMMR n = 75", r"\$P = ([\d.]+)\\times10\^\{-(\d+)\}\$")
+ptex = f"{ptex[0]}e-{ptex[1]}" if ptex else None
 print(f"GSE39582 dMMR n={len(gH)} median={med(gH):.3f} vs pMMR n={len(gL)} median={med(gL):.3f} | "
       f"MWU P(no continuity)={p0:.4g} P(continuity)={p1:.4g} | tex P={ptex}")
 msi_panels.append(("GSE39582 (EUR)", "dMMR", "pMMR", gH, gL, "SERPING1 (log2)",
@@ -284,56 +289,93 @@ print(f"  tsv summary: distant_n={summ['distant_n'][0]} none_n={summ['none_n'][0
 assert abs(float(summ["welch_t"][0]) - t) < 0.01 and abs(float(summ["cohens_d"][0]) - d) < 0.01
 p_welch_tex, p_mwu_tex, d_tex = summ["welch_t"][2], summ["mwu_z"][2], summ["cohens_d"][0]
 
+# ---- 8-cohort primary-CRC distant metastasis + hepatic microenvironment data --
+print("=" * 78)
+met_rows = list(csv.DictReader(
+    open(os.path.join(DATA, "crc_metastasis_primary_8cohorts.tsv"), encoding="utf-8"),
+    delimiter="\t"
+))
+met_summary = json.load(open(os.path.join(DATA, "crc_metastasis_summary.json"), encoding="utf-8"))
+micro_rows = list(csv.DictReader(
+    open(os.path.join(DATA, "crc_liver_met_microenvironment.tsv"), encoding="utf-8"),
+    delimiter="\t"
+))
+# Cross-check GSE71222 against archived tsv
+g71 = next(r for r in met_rows if r["cohort"].startswith("GSE71222"))
+assert abs(float(g71["cohens_d"]) - d) < 0.005, "GSE71222 Cohen d mismatch vs archived tsv"
+print(f"[c] Loaded {len(met_rows)} primary-CRC metastasis cohorts: "
+      f"pooled RE g={met_summary['pool_all']['g_re']:+.3f} "
+      f"({met_summary['pool_all']['lo_re']:+.3f}..{met_summary['pool_all']['hi_re']:+.3f}), "
+      f"P={met_summary['pool_all']['p_re']:.3g}, I2={met_summary['pool_all']['I2']:.1f}%")
+
+# Organize microenvironment cohorts for panel d
+g69_groups = {k: [] for k in ("Normal_colon", "Primary_M0", "Primary_M1", "Liver_met", "Normal_liver")}
+g69_by_pt = {}
+g28_groups = {k: [] for k in ("Primary_CRC", "Non_liver_met", "Liver_met")}
+for r in micro_rows:
+    v = float(r["expr"])
+    if r["cohort"] == "GSE6988_Korea" and r["group"] in g69_groups:
+        g69_groups[r["group"]].append(v)
+        g69_by_pt.setdefault(r["patient_or_gsm"], {})[r["group"]] = v
+    elif r["cohort"] == "GSE28702_Japan" and r["group"] in g28_groups:
+        g28_groups[r["group"]].append(v)
+g69_pairs = [(dpt["Primary_M1"], dpt["Liver_met"]) for dpt in g69_by_pt.values()
+             if "Primary_M1" in dpt and "Liver_met" in dpt]
+print(f"[d] GSE6988 Korea pairs={len(g69_pairs)}, groups={{k: len(v) for k, v in g69_groups.items()}}")
+print(f"[d] GSE28702 Japan groups={{k: len(v) for k, v in g28_groups.items()}}")
+
 # ================================ figure =====================================
-fig = plt.figure(figsize=(6.8, 8.5))
-gs = fig.add_gridspec(3, 1, height_ratios=[1.0, 0.75, 0.55])
+fig = plt.figure(figsize=(7.0, 9.05))
+gs = fig.add_gridspec(3, 1, height_ratios=[0.96, 0.62, 1.38])
 ax_a = fig.add_subplot(gs[0, 0])
 ax_b = fig.add_subplot(gs[1, 0])
-ax_c = fig.add_subplot(gs[2, 0])
 
 # ---- (a) forest --------------------------------------------------------------
-y = np.arange(len(rows_a))[::-1]
+y = np.array([6.0, 5.0, 4.0, 2.0, 1.0, 0.0])
 for i, (lab, hr, lo, hi, key, ann) in enumerate(rows_a):
+    if i % 2 == 0:
+        ax_a.axhspan(y[i] - 0.44, y[i] + 0.44, color="#F7F8FA", lw=0, zorder=0)
     col = C[key]
     ax_a.errorbar(hr, y[i], xerr=[[hr - lo], [hi - hr]], fmt="o", color=col, ecolor=col,
-                  elinewidth=1.1, ms=5.5, capsize=3, mec="white", mew=0.6, zorder=3)
-    ax_a.text(0.99, y[i], ann, va="center", ha="right", fontsize=8, color=INK,
-              transform=ax_a.get_yaxis_transform(), linespacing=1.5)
-ax_a.axvline(1.0, color=NULL, lw=0.9, ls="--", zorder=1)
-ax_a.axhline(2.5, color=GRID, lw=0.9, zorder=1)
-ax_a.text(0.01, 5.42, "East Asian", fontsize=8, fontweight="bold", color=INK, va="bottom",
+                  elinewidth=1.25, ms=5.5, capsize=2.8, mec="white", mew=0.6, zorder=3)
+    ax_a.text(0.985, y[i], ann, va="center", ha="right", fontsize=7.3, color=INK,
+              transform=ax_a.get_yaxis_transform(), linespacing=1.32)
+ax_a.axvline(1.0, color=NULL, lw=0.95, ls="--", zorder=1)
+ax_a.axhline(3.15, color="#CFD5DC", lw=0.85, zorder=1)
+ax_a.text(0.01, 6.60, "East Asian", fontsize=7.6, fontweight="bold", color=INK, va="bottom",
           transform=ax_a.get_yaxis_transform())
-ax_a.text(0.01, 2.30, "Predominantly European (contrast)", fontsize=8, fontweight="bold",
+ax_a.text(0.01, 2.52, "Predominantly European (contrast)", fontsize=7.6, fontweight="bold",
           color=INK, va="bottom", transform=ax_a.get_yaxis_transform())
 ax_a.set_yticks(y)
-ax_a.set_yticklabels([r[0] for r in rows_a], fontsize=8)
+ax_a.set_yticklabels([r[0] for r in rows_a], fontsize=7.4)
 ax_a.set_xscale("log")
-ax_a.set_xlim(0.6, 4.5)
+ax_a.set_xlim(0.60, 4.65)
 ax_a.set_xticks([0.7, 1.0, 1.5, 2.0, 3.0, 4.0])
-ax_a.set_xticklabels(["0.7", "1.0", "1.5", "2.0", "3.0", "4.0"], fontsize=8)
+ax_a.set_xticklabels(["0.7", "1.0", "1.5", "2.0", "3.0", "4.0"], fontsize=7.4)
+ax_a.xaxis.set_minor_locator(plt.NullLocator())
 ax_a.xaxis.set_minor_formatter(NullFormatter())
-ax_a.set_ylim(-0.6, 5.95)
-ax_a.set_xlabel("Hazard ratio per SD SERPING1 (log scale)")
-ax_a.set_title("Survival replication: wide CIs, no significant East Asian effect", fontsize=8.5)
+ax_a.set_ylim(-0.62, 7.16)
+ax_a.set_xlabel("Hazard ratio per SD SERPING1 (log scale)", fontsize=8.0)
+ax_a.set_title("Survival replication: wide CIs, no significant East Asian effect", fontsize=8.5, pad=7)
 ax_a.tick_params(axis="y", length=0)
-ax_a.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+ax_a.grid(axis="x", color=GRID, lw=0.55, zorder=0)
 ax_a.set_axisbelow(True)
-panel_label(ax_a, "a", x=-0.14)
-foot = ax_a.text(0.0, -0.19, "† CI recomputed (Breslow, within-cohort per SD); unmarked estimates\nand CIs as reported in the text.",
-                 transform=ax_a.transAxes, fontsize=8, color=INK, va="top", ha="left", linespacing=1.4)
+panel_label(ax_a, "a", x=-0.25, y=1.10)
+foot = ax_a.text(0.0, -0.22, "† CI recomputed (Breslow, within-cohort per SD); unmarked estimates & CIs as reported in text.",
+                 transform=ax_a.transAxes, fontsize=7.0, color="#4A4A4A", va="top", ha="left")
 
 # ---- (b) MSI/MMR contrasts, one mini-ax per cohort (units differ) ------------
 ax_b.axis("off")
 ax_b.set_xticks([])
 ax_b.set_yticks([])
-panel_label(ax_b, "b", x=-0.10, y=1.06)   # left gutter: clear of mini-ax titles
-sgs = gs[1, 0].subgridspec(1, 3, wspace=0.62)
+panel_label(ax_b, "b", x=-0.25, y=1.18)   # left gutter: clear of mini-ax titles
+sgs = gs[1, 0].subgridspec(1, 3, wspace=0.64)
 mini_axes = []
 for k, (title, labH, labL, gH, gL, ylab, ptex) in enumerate(msi_panels):
     ax = fig.add_subplot(sgs[0, k])
     mini_axes.append(ax)
-    bp = ax.boxplot([gH, gL], widths=0.55, patch_artist=True, showfliers=False,
-                    medianprops=dict(color=INK, lw=1.0), whiskerprops=dict(color=INK, lw=0.8),
+    bp = ax.boxplot([gH, gL], widths=0.50, patch_artist=True, showfliers=False,
+                    medianprops=dict(color=INK, lw=1.15), whiskerprops=dict(color=INK, lw=0.8),
                     capprops=dict(color=INK, lw=0.8))
     for patch, col in zip(bp["boxes"], (C["risk"], C["protect"])):
         patch.set_facecolor(col)
@@ -341,70 +383,204 @@ for k, (title, labH, labL, gH, gL, ylab, ptex) in enumerate(msi_panels):
         patch.set_edgecolor(col)
     rng = np.random.default_rng(7)
     for j, (g, col) in enumerate(((gH, C["risk"]), (gL, C["protect"]))):
-        ax.scatter(j + 1 + rng.uniform(-0.09, 0.09, len(g)), g, s=4, color=col,
-                   alpha=0.65, lw=0, zorder=3)
+        ax.scatter(j + 1 + rng.uniform(-0.09, 0.09, len(g)), g, s=4.2, color=col,
+                   alpha=0.62, lw=0, zorder=3)
+    lo_v = min(min(gH), min(gL))
+    hi_v = max(max(gH), max(gL))
+    sp_v = hi_v - lo_v
+    ax.set_ylim(lo_v - 0.06 * sp_v, hi_v + 0.30 * sp_v)
     ax.set_xticks([1, 2])
-    ax.set_xticklabels([f"{labH}\nn={len(gH)}", f"{labL}\nn={len(gL)}"], fontsize=8)
-    ax.set_ylabel(ylab, fontsize=8)
-    ax.set_title(title, fontsize=8.5)
-    ax.text(0.5, 0.97, f"{ptex}", transform=ax.transAxes, ha="center", va="top",
-            fontsize=8, color=INK)
-    ax.tick_params(axis="both", labelsize=8)
+    ax.set_xticklabels([f"{labH}\nn={len(gH)}", f"{labL}\nn={len(gL)}"], fontsize=7.3)
+    ax.set_ylabel(ylab, fontsize=7.3)
+    ax.set_title(title, fontsize=7.9, pad=5)
+    ax.text(0.5, 0.96, f"{ptex}", transform=ax.transAxes, ha="center", va="top",
+            fontsize=7.0, color=INK,
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#E2E5EA", alpha=0.92))
+    ax.tick_params(axis="both", labelsize=7.2)
     ax.grid(axis="y", color=GRID, lw=0.5, zorder=0)
     ax.set_axisbelow(True)
 ax_b.set_title("MSI-H / dMMR enrichment: replicated in EUR, not in EAS (n=5)",
                fontsize=8.5, pad=16)
 
-# ---- (c) GSE71222 metastasis endpoint ----------------------------------------
-bp = ax_c.boxplot([xd, xn], widths=0.55, patch_artist=True, showfliers=False,
-                  medianprops=dict(color=INK, lw=1.0), whiskerprops=dict(color=INK, lw=0.8),
-                  capprops=dict(color=INK, lw=0.8))
-for patch, col in zip(bp["boxes"], (C["risk"], C["protect"])):
-    patch.set_facecolor(col)
-    patch.set_alpha(0.45)
-    patch.set_edgecolor(col)
-rng = np.random.default_rng(11)
-for j, (g, col) in enumerate(((xd, C["risk"]), (xn, C["protect"]))):
-    ax_c.scatter(j + 1 + rng.uniform(-0.10, 0.10, len(g)), g, s=5, color=col,
-                 alpha=0.65, lw=0, zorder=3)
-ax_c.set_xticks([1, 2])
-ax_c.set_xticklabels([f"Distant\nn={len(xd)}", f"None\nn={len(xn)}"], fontsize=8)
-ax_c.set_ylabel(f"SERPING1 (log2, mean of {len(summ['probes'][0].split(','))} probes)", fontsize=8)
-ax_c.set_title("GSE71222 (Japan) — metastasis endpoint", fontsize=8.5)
-ax_c.text(0.5, 0.97, f"Welch {fmt_p(float(p_welch_tex))} · MWU {fmt_p(float(p_mwu_tex))} · d = {d_tex}",
-          transform=ax_c.transAxes, ha="center", va="top", fontsize=8, color=INK)
-ax_c.text(0.5, 0.03, "No survival data: cannot replicate the survival claim",
-          transform=ax_c.transAxes, ha="center", va="bottom", fontsize=8,
-          color=INK, style="italic")
-ax_c.tick_params(axis="both", labelsize=8)
-ax_c.grid(axis="y", color=GRID, lw=0.5, zorder=0)
-ax_c.set_axisbelow(True)
-panel_label(ax_c, "c", x=-0.14)
+# ---- Row 2: side-by-side (c) 8-cohort primary metastasis forest + (d) lesion site --
+bot_gs = gs[2, 0].subgridspec(1, 2, width_ratios=[1.16, 1.00], wspace=0.40)
+ax_c = fig.add_subplot(bot_gs[0, 0])
+d_gs = bot_gs[0, 1].subgridspec(2, 1, height_ratios=[1.22, 0.90], hspace=0.56)
+ax_d1 = fig.add_subplot(d_gs[0, 0])
+ax_d2 = fig.add_subplot(d_gs[1, 0])
 
-fig.suptitle("East Asian clinical replication of SERPING1: 2 of 3 cohorts directionally consistent, inconclusive",
-             fontsize=10, y=0.99)
-fig.subplots_adjust(left=0.22, right=0.97, top=0.90, bottom=0.06, wspace=0.34, hspace=0.70)
+# ---- (c) 8-cohort primary-tumour distant metastasis forest -------------------
+eas_rows = [r for r in met_rows if r["ancestry"] == "EAS"]
+eur_rows = [r for r in met_rows if r["ancestry"] == "EUR"]
+short_labels = {
+    "GSE71222 (Japan)": "GSE71222 (JP, 26/126)",
+    "GSE21510 (Japan)": "GSE21510 (JP, 23/76)",
+    "GSE6988 (Korea)": "GSE6988 (KR, 25/20)",
+    "TCGA COAD/READ": "TCGA IV (83/488)",
+    "GSE39582 (France)": "GSE39582 M1 (61/482)",
+    "GSE14333 (Australia)": "GSE14333 D (61/229)",
+    "GSE17536 (USA)": "GSE17536 IV (39/138)",
+    "GSE41258 (USA)": "GSE41258 M1 (57/125)",
+}
+ys_eas = [10.0, 9.0, 8.0]
+ys_eur = [6.0, 5.0, 4.0, 3.0, 2.0]
+y_pool = 0.25
+
+all_c_rows = list(zip(ys_eas, eas_rows)) + list(zip(ys_eur, eur_rows))
+for idx, (yi, r) in enumerate(all_c_rows):
+    if idx % 2 == 0:
+        ax_c.axhspan(yi - 0.44, yi + 0.44, color="#F7F8FA", lw=0, zorder=0)
+    g = float(r["hedges_g"])
+    lo = float(r["ci_lo"])
+    hi = float(r["ci_hi"])
+    pw = float(r["welch_p"])
+    col = C["protect"] if r["ancestry"] == "EAS" else "#6E7B8B"
+    ax_c.errorbar(g, yi, xerr=[[g - lo], [hi - g]], fmt="o", color=col, ecolor=col,
+                  elinewidth=1.15, ms=4.8, capsize=2.3, mec="white", mew=0.5, zorder=3)
+    ax_c.text(0.985, yi, f"{g:+.2f} ($P$={pw:.2f})", va="center", ha="right",
+              fontsize=6.7, color=INK, transform=ax_c.get_yaxis_transform())
+
+# Pooled RE diamond
+pl = met_summary["pool_all"]
+ax_c.axhspan(y_pool - 0.62, y_pool + 0.52, color="#EEF2F7", lw=0, zorder=0)
+diamond = Polygon([
+    (pl["lo_re"], y_pool), (pl["g_re"], y_pool + 0.30),
+    (pl["hi_re"], y_pool), (pl["g_re"], y_pool - 0.30)
+], closed=True, facecolor="#1F3A5F", edgecolor="#1F3A5F", lw=0.8, zorder=4)
+ax_c.add_patch(diamond)
+ax_c.text(0.985, y_pool,
+          f"{pl['g_re']:+.2f} [{pl['lo_re']:+.2f}, {pl['hi_re']:+.2f}]\n"
+          f"$P$={pl['p_re']:.2f} · $I^2$={pl['I2']:.0f}%",
+          va="center", ha="right", fontsize=6.4, fontweight="bold", color="#1F3A5F",
+          transform=ax_c.get_yaxis_transform(), linespacing=1.25)
+
+ax_c.axvline(0.0, color=NULL, lw=0.9, ls="--", zorder=1)
+ax_c.axhline(7.15, color="#CFD5DC", lw=0.75, zorder=1)
+ax_c.axhline(1.18, color="#8A96A3", lw=0.85, zorder=1)
+ax_c.text(0.01, 10.62, "East Asian (n=296)", fontsize=7.0, fontweight="bold",
+          color=C["protect"], va="bottom", transform=ax_c.get_yaxis_transform())
+ax_c.text(0.01, 6.55, "Predominantly European (n=1,763)", fontsize=7.0, fontweight="bold",
+          color="#4A5568", va="bottom", transform=ax_c.get_yaxis_transform())
+
+ax_c.set_yticks(ys_eas + ys_eur + [y_pool])
+ax_c.set_yticklabels(
+    [short_labels[r["cohort"]] for r in eas_rows + eur_rows] + ["Pooled RE (n=2,059)"],
+    fontsize=6.9
+)
+ax_c.get_yticklabels()[-1].set_fontweight("bold")
+ax_c.get_yticklabels()[-1].set_color("#1F3A5F")
+ax_c.set_xlim(-0.78, 1.56)
+ax_c.set_xticks([-0.6, -0.3, 0.0, 0.3, 0.6])
+ax_c.set_xticklabels(["−0.6", "−0.3", "0", "+0.3", "+0.6"], fontsize=7.1)
+ax_c.set_ylim(-0.72, 11.35)
+ax_c.set_xlabel("Hedges' g (Metastatic − Non-metastatic)", fontsize=7.5)
+ax_c.set_title("Primary-CRC distant metastasis: 8/8 null", fontsize=8.1, pad=6)
+ax_c.tick_params(axis="y", length=0)
+ax_c.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+ax_c.set_axisbelow(True)
+panel_label(ax_c, "c", x=-0.56, y=1.08)
+
+# ---- (d) Hepatic microenvironment contrast: Korea GSE6988 + Japan GSE28702 ---
+def draw_bracket(ax, x1, x2, y_top, h, text, col=INK, fs=6.3):
+    ax.plot([x1, x1, x2, x2], [y_top - h, y_top, y_top, y_top - h], color=col, lw=0.75)
+    ax.text((x1 + x2) / 2.0, y_top + 0.02 * (ax.get_ylim()[1] - ax.get_ylim()[0]),
+            text, ha="center", va="bottom", fontsize=fs, color=col)
+
+# d1: Korea GSE6988 5-tissue staircase (deduplicated colorectal adenocarcinoma)
+g69_order = [
+    ("Normal_colon", "Norm\ncolon", "#7B93A8"),
+    ("Primary_M0", "Prim\nM0", C["protect"]),
+    ("Primary_M1", "Prim\nM1", C["hl"]),
+    ("Liver_met", "Liver\nmet", C["risk"]),
+    ("Normal_liver", "Norm\nliver", "#7F2704"),
+]
+g69_data = [g69_groups[k] for k, _, _ in g69_order]
+bp1 = ax_d1.boxplot(g69_data, widths=0.52, patch_artist=True, showfliers=False,
+                    medianprops=dict(color=INK, lw=1.1), whiskerprops=dict(color=INK, lw=0.75),
+                    capprops=dict(color=INK, lw=0.75))
+for patch, (_, _, col) in zip(bp1["boxes"], g69_order):
+    patch.set_facecolor(col)
+    patch.set_alpha(0.38)
+    patch.set_edgecolor(col)
+rng1 = np.random.default_rng(19)
+for j, (k, _, col) in enumerate(g69_order, start=1):
+    vals = g69_groups[k]
+    ax_d1.scatter(j + rng1.uniform(-0.11, 0.11, len(vals)), vals, s=7.5, color=col,
+                  alpha=0.72, lw=0, zorder=3)
+# Subtle paired lines connecting Primary_M1 (x=3) -> Liver_met (x=4)
+for v_pm, v_lm in g69_pairs:
+    ax_d1.plot([3.12, 3.88], [v_pm, v_lm], color="#9AA5B1", lw=0.45, alpha=0.45, zorder=2)
+
+ax_d1.set_ylim(-0.6, 8.65)
+ax_d1.set_xticks(range(1, 6))
+ax_d1.set_xticklabels([f"{lab}\n({len(g69_groups[k])})" for k, lab, _ in g69_order], fontsize=6.4)
+ax_d1.set_ylabel("SERPING1\n(log ratio)", fontsize=7.0)
+ax_d1.set_title("Korea GSE6988: hepatic gradient", fontsize=7.8, pad=5)
+ax_d1.tick_params(axis="y", labelsize=6.8)
+ax_d1.grid(axis="y", color=GRID, lw=0.5, zorder=0)
+ax_d1.set_axisbelow(True)
+p_m1m0 = float(next(r for r in met_rows if r["cohort"].startswith("GSE6988"))["welch_p"])
+p_pair = met_summary["gse6988_adeno"]["paired_wilcoxon_p"]
+p_nl = met_summary["gse6988_adeno"]["nl_vs_liv"]["welch_p"]
+draw_bracket(ax_d1, 2.0, 2.95, 3.55, 0.20, f"n.s. ({p_m1m0:.2f})", col="#5A6470", fs=6.0)
+draw_bracket(ax_d1, 3.05, 3.92, 6.02, 0.20, f"21/25 ↑\n{fmt_p(p_pair)}", col=C["risk"], fs=5.9)
+draw_bracket(ax_d1, 4.08, 5.0, 7.62, 0.20, fmt_p(p_nl), col="#7F2704", fs=5.9)
+panel_label(ax_d1, "d", x=-0.26, y=1.18)
+
+# d2: Japan GSE28702 Primary vs Non-liver met vs Liver met
+g28_order = [
+    ("Primary_CRC", "Primary\nCRC", C["protect"]),
+    ("Non_liver_met", "Non-liver\nmet", C["neutral"]),
+    ("Liver_met", "Liver\nmet", C["risk"]),
+]
+g28_data = [g28_groups[k] for k, _, _ in g28_order]
+bp2 = ax_d2.boxplot(g28_data, widths=0.46, patch_artist=True, showfliers=False,
+                    medianprops=dict(color=INK, lw=1.1), whiskerprops=dict(color=INK, lw=0.75),
+                    capprops=dict(color=INK, lw=0.75))
+for patch, (_, _, col) in zip(bp2["boxes"], g28_order):
+    patch.set_facecolor(col)
+    patch.set_alpha(0.40)
+    patch.set_edgecolor(col)
+rng2 = np.random.default_rng(23)
+for j, (k, _, col) in enumerate(g28_order, start=1):
+    vals = g28_groups[k]
+    ax_d2.scatter(j + rng2.uniform(-0.10, 0.10, len(vals)), vals, s=8.0, color=col,
+                  alpha=0.72, lw=0, zorder=3)
+ax_d2.set_ylim(5.8, 12.15)
+ax_d2.set_xticks([1, 2, 3])
+ax_d2.set_xticklabels([f"{lab}\n(n={len(g28_groups[k])})" for k, lab, _ in g28_order], fontsize=6.6)
+ax_d2.set_ylabel("SERPING1\n(log2)", fontsize=7.0)
+ax_d2.set_title("Japan GSE28702: site specificity", fontsize=7.8, pad=5)
+ax_d2.tick_params(axis="y", labelsize=6.8)
+ax_d2.grid(axis="y", color=GRID, lw=0.5, zorder=0)
+ax_d2.set_axisbelow(True)
+p28_nl = met_summary["gse28702_japan"]["nonliv_vs_prim"]["welch_p"]
+p28_lv = met_summary["gse28702_japan"]["liv_vs_prim"]["welch_p"]
+g28_lv = met_summary["gse28702_japan"]["liv_vs_prim"]["hedges_g"]
+draw_bracket(ax_d2, 1.0, 2.0, 10.65, 0.16, f"n.s. ({p28_nl:.2f})", col="#5A6470", fs=6.1)
+draw_bracket(ax_d2, 1.0, 3.0, 11.42, 0.16, f"g={g28_lv:+.2f}, {fmt_p(p28_lv)}", col=C["risk"], fs=6.1)
+
+fig.subplots_adjust(left=0.23, right=0.98, top=0.96, bottom=0.055, wspace=0.34, hspace=0.54)
 
 # ---- position verification by computed bounding boxes (not by eye) ----------
 fig.canvas.draw()
 rend = fig.canvas.get_renderer()
-letter = [t for t in ax_b.texts if t.get_text() == "b"][0]
-lb = letter.get_window_extent(rend)
-others = [("b main title", ax_b.title), ("suptitle", fig._suptitle),
-          ("a xlabel", ax_a.xaxis.label), ("a footnote", foot)]
-others += [(f"mini title {i}", a.title) for i, a in enumerate(mini_axes)]
-others += [(f"mini ylabel {i}", a.yaxis.label) for i, a in enumerate(mini_axes)]
-print(f"[pos] b letter bbox: x {lb.x0:.0f}-{lb.x1:.0f}, y {lb.y0:.0f}-{lb.y1:.0f}")
-for name, t in others:
-    ob = t.get_window_extent(rend)
-    hit = not (lb.x1 < ob.x0 or ob.x1 < lb.x0 or lb.y1 < ob.y0 or ob.y1 < lb.y0)
-    print(f"[pos] b letter vs {name}: x {ob.x0:.0f}-{ob.x1:.0f}, y {ob.y0:.0f}-{ob.y1:.0f}"
-          f" -> {'OVERLAP' if hit else 'clear'}")
-    assert not hit, f"panel letter b overlaps {name}"
+for tag, ax_ref in (("b", ax_b), ("c", ax_c), ("d", ax_d1)):
+    letter = [t for t in ax_ref.texts if t.get_text() == tag][0]
+    lb = letter.get_window_extent(rend)
+    others = [("b main title", ax_b.title), ("c title", ax_c.title),
+              ("d1 title", ax_d1.title), ("d2 title", ax_d2.title),
+              ("a xlabel", ax_a.xaxis.label), ("a footnote", foot)]
+    others += [(f"mini title {i}", a.title) for i, a in enumerate(mini_axes)]
+    others += [(f"mini ylabel {i}", a.yaxis.label) for i, a in enumerate(mini_axes)]
+    for name, t in others:
+        ob = t.get_window_extent(rend)
+        hit = not (lb.x1 < ob.x0 or ob.x1 < lb.x0 or lb.y1 < ob.y0 or ob.y1 < lb.y0)
+        assert not hit, f"panel letter {tag} overlaps {name}"
 fb = foot.get_window_extent(rend)
 xb = ax_a.xaxis.label.get_window_extent(rend)
 assert fb.y1 < xb.y0, "footnote overlaps panel a xlabel"
-print(f"[pos] footnote y {fb.y0:.0f}-{fb.y1:.0f} below xlabel y {xb.y0:.0f}-{xb.y1:.0f}: clear")
+print("[pos] all panel letters (b, c, d) and footnote verified clear of overlaps")
 
 save(fig, "Fig12_eastasian_clinical_replication")
 

@@ -13,7 +13,7 @@ Data (all real, East Asian population-matched):
   GWAS : BioBank Japan CRC, Sakaue & Kanai 2020 (East Asian, n=167,691)
          -> 02_Data/GWAS/hum0197.v3.BBJ.CC.v1.zip  (BETA/SE per Allele2, hg19)
   LD   : 1000 Genomes phase3 chr11 (hs37d5/hg19), EAS samples only
-         -> C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz + panel
+         -> 02_Data/external/1000G/1000G_chr11.vcf.gz + panel
 
 Outputs:
   03_Analysis/data/serping1_smr_locus.tsv   (harmonised eQTL x GWAS x LD table)
@@ -23,12 +23,12 @@ import gzip, zipfile, csv, os, sys
 from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent.parent   # F:/Researching/CRC_Immune_MR
+ROOT = Path(__file__).resolve().parent.parent.parent
 EQTL = ROOT / "03_Analysis/data/jctf2024_serping1_cis_eqtl.tsv"
 BBJ_ZIP = ROOT / "02_Data/GWAS/hum0197.v3.BBJ.CC.v1.zip"
 BBJ_INNER = "hum0197.v3.BBJ.CC.v1/GWASsummary_CRC_Japanese_SakaueKanai2020.auto.txt.gz"
-VCF = Path(r"C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz")
-PANEL = Path(r"C:/Users/woodh/Documents/databases/1000G/1000G_panel.txt")
+VCF = ROOT / "02_Data" / "external" / "1000G" / "1000G_chr11.vcf.gz"
+PANEL = ROOT / "02_Data" / "external" / "1000G" / "1000G_panel.txt"
 OUT_TSV = ROOT / "03_Analysis/data/serping1_smr_locus.tsv"
 OUT_PNG = ROOT / "03_Analysis/figures/serping1_omics_smr_plot.png"
 PAIRWISE_LD = ROOT / "03_Analysis/data/serping1_smr_pairwise_ld.tsv"

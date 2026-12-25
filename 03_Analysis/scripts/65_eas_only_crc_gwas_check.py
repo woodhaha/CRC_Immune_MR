@@ -16,7 +16,7 @@ import gzip
 from pathlib import Path
 from pyliftover import LiftOver
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 # 2026-12-11 audit：该文件 base_pair_location 与 hm_pos 均为 GRCh38（67_ 旧自证已报警）。
 # 窗口过滤保持在 GRCh38（与 67_ 的 k=1050 分析集完全一致），落盘 pos_grch37 经 liftover 转真 hg19，
 # 供 72_ panel a 与 hg19 的 coloc/BBJ 轨迹对齐。

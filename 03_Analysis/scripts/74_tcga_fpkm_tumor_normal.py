@@ -49,4 +49,19 @@ assert abs(p - 1.36e-4) < 1e-5, "P drift"
 # provenance: the deposited all-row values must still reproduce the pre-dedup history
 za, pa = mwu(t_all, n)
 assert len(t_all) == 478 and abs(st.median(t_all) - 20.99) < 0.01 and abs(pa - 8.42e-5) < 1e-5
-print("OK -- matches manuscript (456 patients/41, 21.55 vs 30.37, log2FC -0.49, P=1.4e-4; all-478 history reproduced)")
+
+# Exact within-patient matched tumor-vs-normal Wilcoxon signed-rank check (41/41 normal patients)
+from scipy import stats as _sp_stats
+by_nor = {}
+for r in rows:
+    if r["group"] == "Normal":
+        by_nor.setdefault(r["sample"][:12], []).append(float(r["SERPING1_FPKM"]))
+paired_ids = sorted(set(by_pat) & set(by_nor))
+pt = [sum(by_pat[p]) / len(by_pat[p]) for p in paired_ids]
+pn = [sum(by_nor[p]) / len(by_nor[p]) for p in paired_ids]
+_, wp = _sp_stats.wilcoxon(pt, pn)
+p_down = sum(a < b for a, b in zip(pt, pn))
+p_log2fc = math.log2(st.median(pt) / st.median(pn))
+assert len(paired_ids) == 41 and p_down == 25 and abs(wp - 0.03042) < 1e-4
+print(f"matched paired n={len(paired_ids)} med_T={st.median(pt):.2f} vs med_N={st.median(pn):.2f} log2FC={p_log2fc:.2f} down={p_down}/{len(paired_ids)} Wilcoxon P={wp:.4g}")
+print("OK -- matches manuscript (456 patients/41, 21.55 vs 30.37, log2FC -0.49, P=1.4e-4; 41 matched pairs P=0.0304)")

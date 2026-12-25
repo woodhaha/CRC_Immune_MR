@@ -94,56 +94,66 @@ def main():
         if k.endswith("CD8+ T cells"):
             cd8 = 100 * v[1] / v[0]
 
-    fig = plt.figure(figsize=(6.15, 3.5))
+    fig = plt.figure(figsize=(6.9, 3.8))
     # ---------------- (a) 绝对阳性率 ----------------
-    axa = fig.add_axes([0.085, 0.16, 0.40, 0.70])
-    x = np.arange(len(ORDER)); w = 0.38
-    axa.bar(x - w / 2, [pct1[c] for c in ORDER], w, color=C["risk"], alpha=.85,
-            label=f"GSE178341 (n={t1[0]:,} cells)")
-    axa.bar(x + w / 2, [pct2[c] for c in ORDER], w, color=C["hl"], alpha=.9,
-            label=f"GSE144735 (n={n_all:,} cells)")
-    axa.axhline(o1, color=C["risk"], ls=":", lw=1.0)
-    axa.axhline(o2, color=C["hl"], ls="--", lw=1.0)
+    axa = fig.add_axes([0.085, 0.20, 0.39, 0.66])
+    x = np.arange(len(ORDER)); w = 0.36
+    axa.bar(x - w / 2, [pct1[c] for c in ORDER], w, color=C["risk"], alpha=.88,
+            edgecolor="white", linewidth=0.4, label=f"GSE178341 (n = {t1[0]:,})")
+    axa.bar(x + w / 2, [pct2[c] for c in ORDER], w, color=C["hl"], alpha=.92,
+            edgecolor="white", linewidth=0.4, label=f"GSE144735 (n = {n_all:,})")
+    axa.axhline(o1, color=C["risk"], ls=":", lw=1.05, zorder=2)
+    axa.axhline(o2, color=C["hl"], ls="--", lw=1.05, zorder=2)
     for i, c in enumerate(ORDER):
-        axa.text(i - w / 2, pct1[c] + 1.5, f"{pct1[c]:.1f}", ha="center", fontsize=7)
-        axa.text(i + w / 2, pct2[c] + 1.5, f"{pct2[c]:.1f}", ha="center", fontsize=7)
-    axa.set_xticks(x); axa.set_xticklabels([NAME[c] for c in ORDER], fontsize=7, rotation=18, ha="right")
-    axa.set_ylabel("SERPING1-positive cells (%)")
-    axa.set_ylim(0, 100)
+        axa.text(i - w / 2, pct1[c] + 1.6, f"{pct1[c]:.1f}", ha="center", va="bottom", fontsize=6.8)
+        axa.text(i + w / 2, pct2[c] + 1.6, f"{pct2[c]:.1f}", ha="center", va="bottom", fontsize=6.8)
+    axa.set_xticks(x); axa.set_xticklabels([NAME[c] for c in ORDER], fontsize=7.2, rotation=18, ha="right")
+    axa.set_ylabel("SERPING1-positive cells (%)", fontsize=8.0)
+    axa.set_xlim(-0.55, 3.65)
+    axa.set_ylim(0, 102)
+    axa.set_title("Absolute positivity by compartment", fontsize=8.4, pad=9)
     axa.grid(axis="y", color=C["grid"], lw=.5); axa.set_axisbelow(True)
-    axa.legend(fontsize=7, frameon=False, loc="upper right")
-    # 参考线标签放右侧空白处：放 x=0.02 会压在最高的成纤维柱上（上一版就是这样）
-    axa.text(len(ORDER) - 0.42, o2 + 3.2, f"atlas-2 overall {o2:.1f}%", fontsize=7,
-             color=C["hl"], ha="right")
-    # atlas-1 参考线贴底，标签再往上抬，避开上皮柱的数值标签
-    axa.text(len(ORDER) - 0.42, o1 + 7.5, f"atlas-1 overall {o1:.1f}%", fontsize=7,
-             color=C["risk"], ha="right")
-    panel_label(axa, "a")
+    axa.legend(fontsize=6.8, frameon=True, facecolor="white", edgecolor="#E2E5EA",
+               framealpha=0.94, loc="upper right")
+    # 参考线标签放第 4 柱（tumour epithelium）上方宽敞空白区，用细指针指到虚线，彻底零压柱
+    axa.annotate(f"atlas-2 overall {o2:.1f}%", xy=(3.18, o2), xytext=(3.55, 44.0),
+                 fontsize=6.5, color=C["hl"], ha="right", va="center",
+                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#ECD8BF", alpha=0.94),
+                 arrowprops=dict(arrowstyle="-", color=C["hl"], lw=0.75))
+    axa.annotate(f"atlas-1 overall {o1:.1f}%", xy=(3.18, o1), xytext=(3.55, 16.5),
+                 fontsize=6.5, color=C["risk"], ha="right", va="center",
+                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#F0CECE", alpha=0.94),
+                 arrowprops=dict(arrowstyle="-", color=C["risk"], lw=0.75))
+    panel_label(axa, "a", x=-0.18, y=1.14)
 
     # ---------------- (b) 深度归一化富集倍数 ----------------
-    axb = fig.add_axes([0.575, 0.16, 0.40, 0.70])
+    axb = fig.add_axes([0.565, 0.20, 0.41, 0.66])
     # 跨图谱可比的量 = 区室 ÷ 本图谱肿瘤上皮。分子分母同源自消，检出深度自动抵消；
     # 若改用"除以本图谱总水平"，两图谱总水平本身差 4.3 倍，会被误读成富集程度差 4 倍
     base1, base2 = pct1["Epi"], pct2["Epi"]
     r1 = [pct1[c] / base1 for c in ORDER]
     r2 = [pct2[c] / base2 for c in ORDER]
-    axb.bar(x - w / 2, r1, w, color=C["risk"], alpha=.85)
-    axb.bar(x + w / 2, r2, w, color=C["hl"], alpha=.9)
+    axb.bar(x - w / 2, r1, w, color=C["risk"], alpha=.88, edgecolor="white", linewidth=0.4)
+    axb.bar(x + w / 2, r2, w, color=C["hl"], alpha=.92, edgecolor="white", linewidth=0.4)
     for i in range(len(ORDER)):
-        axb.text(i - w / 2, r1[i] + .5, f"{r1[i]:.1f}", ha="center", fontsize=7)
-        axb.text(i + w / 2, r2[i] + .5, f"{r2[i]:.1f}", ha="center", fontsize=7)
-    axb.set_xticks(x); axb.set_xticklabels([NAME[c] for c in ORDER], fontsize=7, rotation=18, ha="right")
-    axb.set_ylabel("fold over own atlas tumour epithelium")
-    axb.set_ylim(0, max(max(r1), max(r2)) * 1.16)
+        axb.text(i - w / 2, r1[i] + .55, f"{r1[i]:.1f}", ha="center", va="bottom", fontsize=6.8)
+        axb.text(i + w / 2, r2[i] + .55, f"{r2[i]:.1f}", ha="center", va="bottom", fontsize=6.8)
+    axb.set_xticks(x); axb.set_xticklabels([NAME[c] for c in ORDER], fontsize=7.2, rotation=18, ha="right")
+    axb.set_ylabel("Fold over own atlas tumour epithelium", fontsize=8.0)
+    axb.set_xlim(-0.55, 4.30)
+    axb.set_ylim(0, max(max(r1), max(r2)) * 1.18)
+    axb.set_title("Depth-normalized enrichment", fontsize=8.4, pad=9)
     axb.grid(axis="y", color=C["grid"], lw=.5); axb.set_axisbelow(True)
     if cd8 is not None:
         c2 = cd8 / base2
-        axb.scatter([len(ORDER) - 0.5], [c2], s=34, color=C["neutral"], zorder=4, marker="D")
-        axb.text(len(ORDER) - 0.5, c2 + .8, f"CD8$^+$ T (atlas 2)\n{c2:.2f}x", fontsize=7,
-                 color=C["neutral"], ha="center", va="bottom")
-    panel_label(axb, "b")
+        axb.scatter([3.78], [c2], s=36, color=C["neutral"], edgecolors=C["ink"], lw=0.5, zorder=4, marker="D")
+        axb.annotate(f"CD8$^+$ T\n(atlas 2)\n{c2:.2f}×", xy=(3.78, c2 + 0.5), xytext=(3.82, 7.2),
+                     fontsize=6.4, color="#555555", ha="center", va="bottom",
+                     bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#D8DCE2", alpha=0.94),
+                     arrowprops=dict(arrowstyle="-|>,head_width=0.12,head_length=0.20", color=C["neutral"], lw=0.75))
+    panel_label(axb, "b", x=-0.16, y=1.14)
 
-    save(fig, "Fig15_atlas_replication")
+    save(fig, "Fig15_atlas_replication", target_width_mm=178.0)
     print(f"atlas1 overall={o1:.2f}%  compartments=" +
           ", ".join(f"{NAME[c]} {pct1[c]:.2f}%" for c in ORDER))
     print(f"atlas2 overall={o2:.2f}%  compartments=" +

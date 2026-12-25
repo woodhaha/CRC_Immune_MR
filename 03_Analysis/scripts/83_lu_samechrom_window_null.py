@@ -17,7 +17,7 @@ import statistics
 from pathlib import Path
 from pyliftover import LiftOver
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 LU = ROOT / "02_Data/GWAS/GCST009869/31826910-GCST009869-EFO_0005842.h.tsv.gz"
 OUT = ROOT / "03_Analysis/logs/lu_samechrom_window_null.log"
 OUT_T = ROOT / "03_Analysis/data/gcst009869_contiguous_window_null.tsv"

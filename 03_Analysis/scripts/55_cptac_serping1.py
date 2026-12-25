@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 """CPTAC-2 COAD SERPING1 tumor-protein (mass-spec) analysis.
 
@@ -26,7 +27,7 @@ Writes:
 """
 import json, urllib.request, urllib.error, os, math, time, csv, statistics as st
 
-OUT = r"F:\Researching\CRC_Immune_MR\03_Analysis\data"
+OUT = str(Path(__file__).resolve().parents[2] / "03_Analysis" / "data")
 os.makedirs(OUT, exist_ok=True)
 STUDY = "coad_cptac_2019"; GENE = 710; BASE = "https://www.cbioportal.org/api"
 

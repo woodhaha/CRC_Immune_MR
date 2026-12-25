@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 """53 — Scan every pQTL-derived claim in the manuscript against the mass-spec verdict.
 
@@ -19,7 +20,7 @@ import csv, gzip, os
 
 import openpyxl
 
-PROJ = "F:/Researching/CRC_Immune_MR"
+PROJ = str(Path(__file__).resolve().parents[2])
 XLSX = f"{PROJ}/02_Data/external/suhre2025_ms_pqtl/41588_2025_2413_MOESM10_ESM.xlsx"
 MR = f"{PROJ}/03_Analysis/data/mr_results.tsv"
 FULL = f"{PROJ}/03_Analysis/data/full_proteome_mr_results.tsv"

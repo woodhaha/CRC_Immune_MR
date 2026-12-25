@@ -32,11 +32,45 @@ DATA = Path("03_Analysis/data")
 NSIG = -math.log10(5e-8)
 # GCST009869 窗口按 GRCh38 57.35-57.85Mb 过滤（65_/67_ 同口径）；panel a 的 coloc/BBJ
 # 轨迹是 hg19，故 span 边界 liftover 到 hg19 显示（2026-12-11 audit：Lu 落盘已转真 hg19）。
-from pyliftover import LiftOver
-_lo19 = LiftOver(str(Path("02_Data/GWAS/hg38ToHg19.over.chain.gz")))
-def _lift_mb(pos38):
-    r = _lo19.convert_coordinate("chr11", pos38)
-    return r[0][1] / 1e6 if r else None
+import gzip as _gzip
+try:
+    from pyliftover import LiftOver
+    _lo19 = LiftOver(str(Path("02_Data/GWAS/hg38ToHg19.over.chain.gz")))
+    def _lift_mb(pos38):
+        r = _lo19.convert_coordinate("chr11", pos38)
+        return r[0][1] / 1e6 if r else None
+except ImportError:
+    def _lift_mb(pos38, chain_path=Path("02_Data/GWAS/hg38ToHg19.over.chain.gz")):
+        best = None
+        with _gzip.open(chain_path, "rt") as fh:
+            active = False
+            score = t_pos = q_pos = q_size = 0
+            q_strand = "+"
+            for line in fh:
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                if s.startswith("chain "):
+                    p = s.split()
+                    active = (p[2] == "chr11" and p[7] == "chr11" and int(p[5]) <= pos38 < int(p[6]))
+                    if active:
+                        score, t_pos = int(p[1]), int(p[5])
+                        q_size, q_strand, q_pos = int(p[8]), p[9], int(p[10])
+                elif active:
+                    parts = [int(x) for x in s.split()]
+                    size = parts[0]
+                    if t_pos <= pos38 < t_pos + size:
+                        offset = pos38 - t_pos
+                        q_coord = (q_pos + offset) if q_strand == "+" else (q_size - 1 - (q_pos + offset))
+                        if best is None or score > best[0]:
+                            best = (score, q_coord)
+                        active = False
+                    elif len(parts) == 3:
+                        t_pos += size + parts[1]
+                        q_pos += size + parts[2]
+                    else:
+                        active = False
+        return best[1] / 1e6 if best else None
 LU_LO, LU_HI = _lift_mb(57_350_000), _lift_mb(57_850_000)
 
 
@@ -79,41 +113,48 @@ def main():
     if not null_vals:
         raise SystemExit("缺 bbj_window_null.tsv —— 先跑 70 号脚本")
 
-    fig = plt.figure(figsize=(6.15, 5.5))     # 156mm 画布；tight 裁切会把外溢标签计入，留余量
+    fig = plt.figure(figsize=(6.85, 6.2))     # ~174 mm 画布；留足余量
 
     # ---------------- (a) ----------------
-    axa = fig.add_axes([0.095, 0.585, 0.865, 0.33])
+    axa = fig.add_axes([0.095, 0.565, 0.815, 0.315])
     axp = axa.twinx()
-    axa.axvspan(LU_LO, LU_HI, color=C["grid"], alpha=.55, lw=0, zorder=0)
+    axa.axvspan(LU_LO, LU_HI, color="#E9EDF2", alpha=.75, lw=0, zorder=0)
     xs, ys = zip(*[(x, y) for x, y in bc if y is not None])
-    axa.plot([x / 1e6 for x in xs], ys, ".", ms=2.0, color=C["risk"], alpha=.6, lw=0,
+    axa.plot([x / 1e6 for x in xs], ys, ".", ms=2.4, color=C["risk"], alpha=.65, lw=0,
              label="BBJ CRC (8,305 cases)")
     xs, ys = zip(*[(x, y) for x, y in lu if y is not None])
-    axa.plot([x / 1e6 for x in xs], ys, ".", ms=2.4, color=C["protect"], alpha=.85, lw=0,
+    axa.plot([x / 1e6 for x in xs], ys, ".", ms=2.6, color=C["protect"], alpha=.85, lw=0,
              label="East Asian-only CRC, GCST009869 (23,572 cases)")
     xs, ys = zip(*[(x, y) for x, y in pq if y is not None])
-    axp.plot([x / 1e6 for x in xs], ys, ".", ms=1.5, color=C["hl"], alpha=.6, lw=0,
+    axp.plot([x / 1e6 for x in xs], ys, ".", ms=1.8, color=C["hl"], alpha=.62, lw=0,
              label="CKB cis-pQTL (right axis)")
     crcmax = max(max(y for _, y in bc if y), max(y for _, y in lu if y))
-    axa.set_ylim(0, crcmax + 1.8)
+    axa.set_ylim(0, crcmax + 2.2)
     axa.set_xlim(56.8, 57.9)
-    axa.set_xlabel("chr11 position (Mb, GRCh37)")
-    axa.set_ylabel(r"$-\log_{10} P$  (CRC GWAS)")
-    axp.set_ylim(0, max(y for _, y in pq if y) + 25)
-    axp.set_ylabel(r"$-\log_{10} P$  (pQTL)", color=C["hl"])
-    axp.tick_params(axis="y", colors=C["hl"], labelsize=6.5)
+    axa.set_xlabel("chr11 position (Mb, GRCh37)", fontsize=8.0)
+    axa.set_ylabel(r"$-\log_{10} P$  (CRC GWAS)", fontsize=8.0)
+    axa.tick_params(labelsize=7.4)
+    axp.set_ylim(0, max(y for _, y in pq if y) + 62)
+    axp.set_ylabel(r"$-\log_{10} P$  (pQTL)", color=C["hl"], fontsize=8.0)
+    axp.tick_params(axis="y", colors=C["hl"], labelsize=7.2)
+    axp.spines["right"].set_visible(True)
+    axp.spines["right"].set_color(C["hl"])
     axa.grid(color=C["grid"], lw=.5)
-    axa.set_axisbelow(False)
-    axa.annotate("GCST009869 covers this window only", xy=((LU_LO + LU_HI) / 2, .35),
-                 xycoords=("data", "axes fraction"), ha="center", fontsize=5.8, color=C["ink"])
+    axa.set_axisbelow(True)
+    axa.annotate("GCST009869 covers this window only", xy=((LU_LO + LU_HI) / 2, .945),
+                 xycoords=("data", "axes fraction"), ha="center", va="center",
+                 fontsize=6.4, color=C["ink"],
+                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#CFD6DE", alpha=0.94),
+                 zorder=5)
     hs1, ls1 = axa.get_legend_handles_labels()
     hs2, ls2 = axp.get_legend_handles_labels()
-    axa.legend(hs1 + hs2, ls1 + ls2, fontsize=5.9, frameon=False, ncol=3, loc="upper center",
-               handletextpad=.15, columnspacing=.9, bbox_to_anchor=(.5, 1.13))
-    panel_label(axa, "a")
+    axa.legend(hs1 + hs2, ls1 + ls2, fontsize=6.4, frameon=False, ncol=3, loc="upper center",
+               handletextpad=.20, columnspacing=1.0, markerscale=2.2, bbox_to_anchor=(.5, 1.135))
+    axa.set_title("Regional signals across chr11 SERPING1 cis locus", fontsize=8.5, pad=20)
+    panel_label(axa, "a", x=-0.10, y=1.22)
 
     # ---------------- (b) ----------------
-    axb = fig.add_axes([0.135, 0.085, 0.345, 0.40])
+    axb = fig.add_axes([0.135, 0.080, 0.340, 0.375])
     pts = []
     SERP_IDS = {"rs34052104", "rs4926", "rs28362951", "rs10896632"}
     for r in pos_rows:
@@ -131,40 +172,50 @@ def main():
         pts.append((f"SERPING1 {r['rsid'][2:]}", nl(r["p_bbj"]), nl(r["p_lu"]), True))
     pts.sort(key=lambda t: (not t[3], t[1]), reverse=False)
     for i, (name, a, b, is_key) in enumerate(pts):
+        if is_key:
+            axb.axhspan(i - 0.45, i + 0.45, color="#FDF6EC", lw=0, zorder=0)
+        elif i % 2 == 0:
+            axb.axhspan(i - 0.45, i + 0.45, color="#F7F8FA", lw=0, zorder=0)
         col = C["hl"] if is_key else C["neutral"]
-        axb.plot([a, b], [i, i], "-", color=col, lw=2.0, zorder=1, alpha=.9)
-        dx = 0.18 if b > a else -0.18
+        axb.plot([a, b], [i, i], "-", color=col, lw=2.0, zorder=1, alpha=.92)
+        dx = 0.22 if b > a else -0.22
         axb.annotate("", xy=(b + dx, i), xytext=(b, i),
-                     arrowprops=dict(arrowstyle="-|>", color=col, lw=1.1, shrinkA=0, shrinkB=0))
-        axb.scatter([a], [i], s=26, facecolor="white", edgecolor=C["ink"], zorder=3, lw=.7)
+                     arrowprops=dict(arrowstyle="-|>", color=col, lw=1.15, shrinkA=0, shrinkB=0))
+        axb.scatter([a], [i], s=26, facecolor="white", edgecolor=C["ink"], zorder=3, lw=.75)
         axb.scatter([b], [i], s=30, color=col, zorder=3, edgecolor="none")
     axb.axvline(NSIG, color=C["ink"], ls=":", lw=.9)
     axb.set_yticks(range(len(pts)))
-    axb.set_yticklabels([p[0] for p in pts], fontsize=6.2)
-    axb.set_xlabel(r"$-\log_{10} P$:  open = BBJ  $\rightarrow$  filled = larger EAS-only GWAS", fontsize=6.6)
-    axb.set_ylim(-0.8, len(pts) - 0.2)
+    axb.set_yticklabels([p[0] for p in pts], fontsize=6.6)
+    axb.tick_params(axis="y", length=0)
+    axb.tick_params(axis="x", labelsize=7.2)
+    axb.set_xlabel(r"$-\log_{10} P$:  open = BBJ  $\rightarrow$  filled = larger EAS-only", fontsize=7.0)
+    axb.set_ylim(-0.7, len(pts) - 0.25)
     axb.grid(axis="x", color=C["grid"], lw=.5)
     axb.set_axisbelow(True)
     axb.legend([plt.Line2D([], [], color=C["hl"], lw=2.4), plt.Line2D([], [], color=C["neutral"], lw=2.4)],
-               ["SERPING1 haplotype", "canonical CRC loci"], fontsize=5.9, frameon=False,
+               ["SERPING1 haplotype", "canonical CRC loci"], fontsize=6.3, frameon=True,
+               facecolor="white", edgecolor="#E2E5EA", framealpha=0.92,
                loc="lower right", handlelength=1.4)
-    panel_label(axb, "b")
+    axb.set_title("SERPING1 vs canonical CRC loci", fontsize=8.3, pad=8)
+    panel_label(axb, "b", x=-0.28, y=1.11)
 
     # ---------------- (c) ----------------
-    axc = fig.add_axes([0.585, 0.085, 0.375, 0.40])
+    axc = fig.add_axes([0.575, 0.080, 0.385, 0.375])
     v = sorted(null_vals)
     n = len(v)
     qs = [(i + 1) / (n + 1) for i in range(n)]
-    axc.plot(v, qs, color=C["ink"], lw=1.5, label=f"empirical null\n(n={n:,} same-chromosome windows)")
+    axc.plot(v, qs, color=C["ink"], lw=1.6, label=f"Empirical null\n(n = {n:,} windows)")
     K = int(float(null_summ["k_window"]))
     th = sorted(-math.log10(max(1 - (1 - q) ** (1.0 / K), 1e-300)) for q in qs)
-    axc.plot(th, qs, ls="--", lw=1.0, color=C["neutral"], label=f"k={K:,} independent-uniform-p\nmin reference")
+    axc.plot(th, qs, ls="--", lw=1.1, color=C["neutral"], label=f"k = {K:,} uniform-p\nmin reference")
     obs_bbj = nl(null_summ["min_p"])
     pct = float(null_summ["empirical_percentile"])
-    axc.axvline(obs_bbj, color=C["hl"], lw=1.4)
-    axc.annotate(f"BBJ SERPING1 region\n{obs_bbj:.2f}  (top {pct*100:.1f}% of windows)",
-                 xy=(obs_bbj, .30), xytext=(obs_bbj + .55, .22), fontsize=5.9, color=C["hl"],
-                 arrowprops=dict(arrowstyle="-", color=C["hl"], lw=.7))
+    axc.axvline(obs_bbj, color=C["hl"], lw=1.45, zorder=2)
+    axc.annotate(f"BBJ SERPING1 region\n{obs_bbj:.2f} (top {pct*100:.1f}% of windows)",
+                 xy=(obs_bbj, .44), xytext=(obs_bbj + .55, .40), fontsize=6.2, color=C["hl"],
+                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#ECD8BF", alpha=.94),
+                 arrowprops=dict(arrowstyle="-|>,head_width=0.14,head_length=0.22", color=C["hl"], lw=.8),
+                 zorder=4)
     # Lu 的区域 min p 与窗口变体数都从它自己的 tsv 现算，不写常量
     # 2026-12-11 audit 修：区域最小 P = max(-log10P)；原误取 min(-log10P)（=最大 P），
     # 值落在 xlim 外导致竖线+注释被整体裁剪、图中静默缺失。
@@ -182,22 +233,26 @@ def main():
     assert obs_lu is not None and abs(obs_lu - nl(lu_row["min_p"])) < 0.005, \
         f"Lu region min {obs_lu} 与存档 {lu_row['min_p']} 不符"
     assert lu_k == int(lu_row["k_window"]), f"Lu window k {lu_k} != {lu_row['k_window']}"
-    axc.axvline(obs_lu, color=C["protect"], lw=1.4, ls="-.")
-    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f}  (k={lu_k:,})\nbelow its empirical-null\nmedian {lu_emp:.2f} ({lu_pct:.0f}th pct; uniform {lu_ref:.2f})",
-                 xy=(obs_lu, .78), xytext=(obs_lu + .55, .62), fontsize=5.9, color=C["protect"],
-                 bbox=dict(facecolor="white", alpha=.75, edgecolor="none", pad=1.2),
-                 arrowprops=dict(arrowstyle="-", color=C["protect"], lw=.7))
-    axc.set_xlabel(r"window-minimum $-\log_{10} P$")
-    axc.set_ylabel("empirical CDF")
-    axc.set_ylim(0, 1.02)
+    axc.axvline(obs_lu, color=C["protect"], lw=1.45, ls="-.", zorder=2)
+    axc.annotate(f"EAS-only SERPING1 region\n{obs_lu:.2f} (k = {lu_k:,})\nbelow empirical-null\nmedian {lu_emp:.2f} ({lu_pct:.0f}th pct;\nuniform {lu_ref:.2f})",
+                 xy=(obs_lu, .79), xytext=(4.85, .64), fontsize=6.1, color=C["protect"],
+                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#C8D9EA", alpha=.94),
+                 arrowprops=dict(arrowstyle="-|>,head_width=0.14,head_length=0.22", color=C["protect"], lw=.8),
+                 zorder=4)
+    axc.set_xlabel(r"Window-minimum $-\log_{10} P$", fontsize=7.6)
+    axc.set_ylabel("Empirical CDF", fontsize=7.6)
+    axc.tick_params(labelsize=7.2)
+    axc.set_ylim(0, 1.03)
     axc.set_xlim(1.4, 8.6)
-    # 图例放左上：原先在 center right，与 EAS-only 注释叠在一起导致后者不可见
-    axc.legend(fontsize=5.7, frameon=False, loc="upper left", handlelength=1.6)
+    # 图例放右下角纯白空白区，彻底避免蓝色竖线穿过图例
+    axc.legend(fontsize=6.1, frameon=True, facecolor="white", edgecolor="#E2E5EA",
+               framealpha=0.95, loc="lower right", handlelength=1.6)
+    axc.set_title("Same-chromosome empirical null ECDF", fontsize=8.3, pad=8)
     axc.grid(color=C["grid"], lw=.5)
     axc.set_axisbelow(True)
-    panel_label(axc, "c")
+    panel_label(axc, "c", x=-0.16, y=1.11)
 
-    save(fig, "Fig14_locus_evidence")
+    save(fig, "Fig14_locus_evidence", target_width_mm=178.0)
     print(f"(a) pQTL max={max(y for _,y in pq if y):.2f}  BBJ CRC max={max(y for _,y in bc if y):.2f}  "
           f"Lu CRC max={max(y for _,y in lu if y):.2f}")
     print(f"(b) {len(pts)} rows: SERPING1={sum(1 for p in pts if p[3])}, canonical={sum(1 for p in pts if not p[3])}")

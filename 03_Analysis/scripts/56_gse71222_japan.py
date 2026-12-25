@@ -1,3 +1,4 @@
+from pathlib import Path
 """GSE71222 (Juntendo Univ, Japan, n=152 CRC, GPL570 Affy HG-U133 Plus 2)
 Test: is tumor SERPING1 expression higher in patients WITH distant metastasis
       than WITHOUT?
@@ -17,8 +18,8 @@ Writes:
 import csv, os, re, math, statistics as st, gzip
 
 # GEO series matrix (downloaded from https://ftp.ncbi.nlm.nih.gov/geo/series/GSE71nnn/GSE71222/matrix/)
-IN = "C:/Users/woodh/Documents/databases/GEO/GSE71222_series_matrix.txt.gz"
-OUT = r"F:\Researching\CRC_Immune_MR\03_Analysis\data"
+IN = str(Path(__file__).resolve().parents[2] / "02_Data" / "GEO" / "GSE71222_series_matrix.txt.gz")
+OUT = str(Path(__file__).resolve().parents[2] / "03_Analysis" / "data")
 os.makedirs(OUT, exist_ok=True)
 
 # SERPING1 core probes on Affy HG-U133 Plus 2 (GPL570)

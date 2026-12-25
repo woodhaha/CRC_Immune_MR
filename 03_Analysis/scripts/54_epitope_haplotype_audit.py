@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 """50 — Epitope / single-haplotype audit of the SERPING1 instrument.
 
@@ -40,7 +41,7 @@ import csv, gzip, io, json, math, tarfile, urllib.request, zipfile
 
 from scipy import stats
 
-PROJ = "F:/Researching/CRC_Immune_MR"
+PROJ = str(Path(__file__).resolve().parents[2])
 CKB = f"{PROJ}/02_Data/pQTL/SERPING1_pqtl.tsv.gz"
 PN = f"{PROJ}/02_Data/pQTL/SERPING1_proteonexus_pqtl.gz"
 EQ = f"{PROJ}/02_Data/eQTL/eqtlgen_cis_signif.txt.gz"

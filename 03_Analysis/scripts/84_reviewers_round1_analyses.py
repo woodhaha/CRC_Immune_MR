@@ -10,7 +10,7 @@ import pandas as pd
 from lifelines import CoxPHFitter
 from pathlib import Path
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "03_Analysis/data"
 OUT = ROOT / "_qa/reviewers_round1_numbers.tsv"
 ledger = []

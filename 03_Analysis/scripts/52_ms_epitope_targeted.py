@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 """52 — targeted: SERPING1 rows in the mass-spec epitope tables.
 
@@ -11,7 +12,7 @@ Header row is located automatically (these sheets carry a title row first).
 """
 import openpyxl
 
-XLSX = "F:/Researching/CRC_Immune_MR/02_Data/external/suhre2025_ms_pqtl/41588_2025_2413_MOESM10_ESM.xlsx"
+XLSX = str(Path(__file__).resolve().parents[2] / "02_Data/external/suhre2025_ms_pqtl/41588_2025_2413_MOESM10_ESM.xlsx")
 wb = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)
 
 for name in ("ST1", "ST9", "ST10", "ST12"):

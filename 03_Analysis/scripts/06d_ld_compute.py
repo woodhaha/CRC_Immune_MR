@@ -1,5 +1,5 @@
 """Compute 1000G LD matrix for coloc.susie (EAS-only by default).
-Input: C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz + 1000G_panel.txt (sample->super_pop)
+Input: 02_Data/external/1000G/1000G_chr11.vcf.gz + 1000G_panel.txt (sample->super_pop)
 Output: 03_Analysis/data/coloc_ld_clean.bin (float64 n x n) + _positions.txt
 """
 import gzip, csv, numpy as np, sys
@@ -8,7 +8,7 @@ pop = sys.argv[1] if len(sys.argv) > 1 else "EAS"
 
 # read panel -> sample -> super_pop
 eass = set()
-with open("C:/Users/woodh/Documents/databases/1000G/1000G_panel.txt") as f:
+with open("02_Data/external/1000G/1000G_panel.txt") as f:
     for line in f:
         p = line.rstrip("\n").split("\t")
         if len(p) >= 3 and p[0] != "sample" and p[2] == pop:
@@ -20,7 +20,7 @@ nvar = len(pos)
 
 # read header -> sample order + EAS mask
 samples = []
-with gzip.open("C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz", "rt") as f:
+with gzip.open("02_Data/external/1000G/1000G_chr11.vcf.gz", "rt") as f:
     for line in f:
         if line.startswith("#CHROM"):
             samples = line.rstrip("\n").split("\t")[9:]
@@ -29,7 +29,7 @@ mask = np.array([s in eass for s in samples], dtype=bool)
 print(f"{pop} samples: {mask.sum()} / {len(samples)}")
 
 dosage = np.full((nvar, mask.sum()), np.nan, dtype=np.float32)
-with gzip.open("C:/Users/woodh/Documents/databases/1000G/1000G_chr11.vcf.gz", "rt") as f:
+with gzip.open("02_Data/external/1000G/1000G_chr11.vcf.gz", "rt") as f:
     for line in f:
         if line.startswith("#"): continue
         c = line.rstrip("\n").split("\t")

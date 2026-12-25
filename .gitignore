@@ -22,9 +22,14 @@ venv/
 
 # ===== Manuscript, internal notes & research cache (code-only repo) =====
 04_Manuscript/
+05_Immune_Discovery/
+figures_final/
 autoresearch/
+HANDOFF.md
 TODO.md
 MANIFEST.txt
+*.bak
+*.bak_*
 
 # ===== Submission & QA packages =====
 _submission/

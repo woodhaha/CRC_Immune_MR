@@ -2,7 +2,7 @@
 """R1 m6: 从当前 TSV 再生 TableS1_full_mr_results.tsv（旧版是一阶 SE，与正文 full delta 不符）。"""
 import csv
 from pathlib import Path
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "03_Analysis/data"
 rows = []
 for fn, layer in (("mr_results.tsv", "pQTL"), ("eqtl_mr_results.tsv", "eQTL")):

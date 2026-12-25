@@ -25,7 +25,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 D = ROOT / "02_Data/GEO/GSE144735"
 ANN = D / "GSE144735_processed_KUL3_CRC_10X_annotation.txt.gz"
 MTX = D / "GSE144735_processed_KUL3_CRC_10X_raw_UMI_count_matrix.txt.gz"

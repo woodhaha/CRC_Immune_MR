@@ -13,7 +13,7 @@ import numpy as np, pandas as pd
 from scipy import stats
 from lifelines import CoxPHFitter
 
-ROOT = Path(r"F:\Researching\CRC_Immune_MR")
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "03_Analysis/data"
 GEO = ROOT / "02_Data/GEO"
 led = []

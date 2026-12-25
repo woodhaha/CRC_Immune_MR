@@ -7,7 +7,7 @@ Output: 03_Analysis/data/jctf2024_serping1_cis_eqtl.tsv
 import zipfile, gzip, io, csv
 from pathlib import Path
 
-ZIP = Path(r"C:/Users/woodh/Documents/databases/hum0343/hum0343.v3.qtl.v1.zip")
+ZIP = Path(__file__).resolve().parents[2] / "02_Data" / "external" / "hum0343" / "hum0343.v3.qtl.v1.zip"
 MEMBER = "hum0343.v3.qtl.v1/hum0343.v3.eqtl.v1/eqtl_sumstats_wang_qs_et_al_2024_japan_covid19_taskforce.tsv.gz"
 OUT = Path(__file__).resolve().parent.parent / "data" / "jctf2024_serping1_cis_eqtl.tsv"
 

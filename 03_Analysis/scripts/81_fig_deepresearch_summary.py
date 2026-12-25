@@ -3,24 +3,22 @@ Panel A: SERPING1->CRC Wald/IVW estimates across resources (forest, log-OR axis)
 Panel B: coloc.abf PP.H4 with prior-sensitivity ladder (pQTL / JCTF2022 / JCTF2024).
 All numbers from落盘 results (77_/78_/80_ + 06_coloc). Publication style.
 """
+import csv
+import math
+import sys
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import csv
-import math
-from pathlib import Path
 
-plt.rcParams.update({
-    "font.family": "Arial", "font.size": 9, "axes.linewidth": 0.8,
-    "axes.spines.top": False, "axes.spines.right": False,
-    "xtick.major.width": 0.8, "ytick.major.width": 0.8,
-    "figure.dpi": 300, "savefig.dpi": 300, "pdf.fonttype": 42,
-})
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plot_style import panel_label, save
+
 OUT = Path(__file__).resolve().parent.parent / "figures"
 DATA = Path(__file__).resolve().parent.parent / "data"
-C = {"eas": "#E08214", "eur": "#4477AA", "meta": "#888888", "pqtl": "#CC6677",
-     "default": "#4477AA", "mid": "#EECC33", "cons": "#CC6677"}
+C = {"eas": "#E08214", "eur": "#4575B4", "meta": "#8C8C8C", "pqtl": "#D73027",
+     "default": "#4575B4", "mid": "#E0A82E", "cons": "#D73027"}
 
 
 def _wald_ci(beta_mr, se_mr):
@@ -83,42 +81,58 @@ def load_coloc_vals():
     return np.array([[pp_h4 * 100, 76.0, 38.8], [15.3, np.nan, 1.8], [58.3, 41.1, 12.3]])
 
 
-fig, (axA, axB) = plt.subplots(1, 2, figsize=(6.85, 3.25), gridspec_kw={"width_ratios": [1.15, 1]})
+fig, (axA, axB) = plt.subplots(1, 2, figsize=(7.0, 3.4), gridspec_kw={"width_ratios": [1.18, 1.0]})
 
 # ---- Panel A: forest ----
 rows = load_forest()
 y = np.arange(len(rows))[::-1]
-axA.axvline(1.0, color="black", lw=0.8, ls="--", zorder=1)
-for yi, (lab, or_, lo, hi, col, _) in zip(y, rows):
-    axA.plot([lo, hi], [yi, yi], color=col, lw=1.6, zorder=2)
-    axA.plot(or_, yi, "o", color=col, ms=5, zorder=3)
-    axA.text(hi + 0.03, yi, f"{or_:.3f}", va="center", ha="left", fontsize=8, color=col)
-axA.set_yticks(y); axA.set_yticklabels([r[0] for r in rows], fontsize=8.5)
-axA.set_xscale("log"); axA.set_xlim(0.95, 2.05); axA.minorticks_off()
-axA.set_xticks([1.0, 1.1, 1.25, 1.5, 1.8]); axA.set_xticklabels(["1.0", "1.1", "1.25", "1.5", "1.8"])
-axA.set_xlabel("Odds ratio per SD (95% CI), log scale", fontsize=9)
-axA.set_title("(a) SERPING1 $\\rightarrow$ CRC estimates", fontsize=10, fontweight="bold", loc="left")
-axA.text(0.98, 0.02, "EAS ancestry-matched re-estimation\nof the EUR expression signal", transform=axA.transAxes,
-         ha="right", va="bottom", fontsize=7, style="italic", color="#555555")
+axA.axvline(1.0, color="#8C8C8C", lw=0.9, ls="--", zorder=1)
+for idx, (yi, (lab, or_, lo, hi, col, _)) in enumerate(zip(y, rows)):
+    if idx % 2 == 0:
+        axA.axhspan(yi - 0.44, yi + 0.44, color="#F7F8FA", lw=0, zorder=0)
+    axA.plot([lo, hi], [yi, yi], color=col, lw=1.65, zorder=2)
+    axA.plot(or_, yi, "o", color=col, ms=5.8, mec="white", mew=0.6, zorder=3)
+    axA.text(hi * 1.022, yi, f"{or_:.3f}", va="center", ha="left", fontsize=7.6,
+             fontweight="bold", color=col)
+axA.set_yticks(y); axA.set_yticklabels([r[0] for r in rows], fontsize=7.8)
+axA.tick_params(axis="y", length=0)
+axA.set_xscale("log"); axA.set_xlim(0.95, 2.18)
+axA.xaxis.set_minor_locator(plt.NullLocator())
+axA.xaxis.set_minor_formatter(plt.NullFormatter())
+axA.set_xticks([1.0, 1.1, 1.25, 1.5, 1.8])
+axA.set_xticklabels(["1.0", "1.1", "1.25", "1.5", "1.8"], fontsize=7.6)
+axA.set_ylim(-0.68, len(rows) - 0.38)
+axA.grid(axis="x", color="#ECECEC", lw=0.5, zorder=0); axA.set_axisbelow(True)
+axA.set_xlabel("Odds ratio per SD (95% CI), log scale", fontsize=8.2)
+axA.set_title(r"SERPING1 $\rightarrow$ CRC estimates", fontsize=8.6, pad=9)
+axA.text(0.98, 0.04, "EAS ancestry-matched re-estimation\nof the EUR expression signal",
+         transform=axA.transAxes, ha="right", va="bottom", fontsize=6.6, style="italic",
+         color="#4A4A4A",
+         bbox=dict(boxstyle="round,pad=0.20", fc="white", ec="#E2E5EA", alpha=0.92))
+panel_label(axA, "a", x=-0.42, y=1.13)
 
 # ---- Panel B: coloc PP.H4 prior ladder ----
-analyses = ["pQTL$\\times$BBJ\nEAS$\\times$EAS", "JCTF2022\nn=465", "JCTF2024\nn=1,019"]
-priors = ["default\np12=1e-5", "p12=5e-6", "p12=1e-6"]
+analyses = [r"pQTL$\times$BBJ" + "\n" + r"EAS$\times$EAS", "JCTF2022\nn = 465", "JCTF2024\nn = 1,019"]
+priors = [r"default ($p_{12}=10^{-5}$)", r"$p_{12}=5\times10^{-6}$", r"$p_{12}=10^{-6}$"]
 vals = load_coloc_vals()
 x = np.arange(len(analyses)); w = 0.26
 for j, (pr, col) in enumerate(zip(priors, [C["default"], C["mid"], C["cons"]])):
     v = vals[:, j]; mask = ~np.isnan(v)
-    axB.bar(x[mask] + (j - 1) * w, v[mask], w, label=pr, color=col, edgecolor="black", linewidth=0.4)
+    axB.bar(x[mask] + (j - 1) * w, v[mask], w, label=pr, color=col,
+            edgecolor="white", linewidth=0.5, alpha=0.92, zorder=2)
     for xi, vi in zip(x[mask], v[mask]):
-        axB.text(xi + (j - 1) * w, vi + 1.5, f"{vi:.0f}", ha="center", fontsize=7)
-axB.axhline(75, color="black", lw=0.8, ls=":", zorder=0)
-axB.text(1.0, 77, "75% threshold", fontsize=6.5, ha="center", color="#555555")
-axB.set_xticks(x); axB.set_xticklabels(analyses, fontsize=7.5)
-axB.set_ylim(0, 100); axB.set_ylabel("coloc.abf PP.H4 (%)", fontsize=9)
-axB.set_title("(b) Colocalization posterior", fontsize=10, fontweight="bold", loc="left")
-axB.legend(fontsize=6.5, frameon=False, loc="upper right", handlelength=1.2)
+        axB.text(xi + (j - 1) * w, vi + 1.8, f"{vi:.0f}", ha="center", va="bottom",
+                 fontsize=7.0, fontweight="bold", color="#333333")
+axB.axhline(75, color="#666666", lw=0.85, ls=":", zorder=1)
+axB.text(1.0, 77.5, "75% threshold", fontsize=6.6, ha="center", va="bottom", color="#555555",
+         bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
+axB.set_xticks(x); axB.set_xticklabels(analyses, fontsize=7.4)
+axB.set_ylim(0, 105); axB.set_ylabel("coloc.abf PP.H4 (%)", fontsize=8.2)
+axB.set_title("Colocalization posterior", fontsize=8.6, pad=9)
+axB.grid(axis="y", color="#ECECEC", lw=0.5, zorder=0); axB.set_axisbelow(True)
+axB.legend(fontsize=6.4, frameon=True, facecolor="white", edgecolor="#E2E5EA",
+           framealpha=0.94, loc="upper right", handlelength=1.1, borderpad=0.30)
+panel_label(axB, "b", x=-0.18, y=1.13)
 
-fig.tight_layout(pad=1.2)
-for ext in ["png", "pdf"]:
-    fig.savefig(OUT / f"Fig_deepresearch_summary.{ext}", bbox_inches="tight", pad_inches=0.03)
-print("saved", OUT / "Fig_deepresearch_summary.png")
+fig.subplots_adjust(left=0.25, right=0.98, top=0.87, bottom=0.18, wspace=0.34)
+save(fig, "Fig_deepresearch_summary", target_width_mm=178.0)
